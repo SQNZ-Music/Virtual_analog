@@ -1,4 +1,4 @@
-// Saitenwerk editor: a guitar top whose strings show the computed delay lines
+// Saitenwerk editor: a field of light drawn from the computed string shapes
 #include "DistrhoUI.hpp"
 #include "Plugin.hpp"
 #include "Font.hpp"
@@ -7,16 +7,21 @@
 #include <vector>
 START_NAMESPACE_DISTRHO
 static const float W = 1200, H = 760, TOP = 58, KB = 664;
-static const float NUTX = 26, BRX = 1106, SY = 218, HX = 770, HY = 218, HR = 122;
+static const float HX = 1014, HY = 226, HR = 130;                 // modulation orb
+static const float SX = 470, SB = 352, ST = 128;                  // wave field: centre, front and back line
+static const int ROWS = 18, PTS = 60;
 static Color rgb(uint32_t c, float a = 1) { return Color(int(c >> 16 & 255), int(c >> 8 & 255), int(c & 255), a); }
-static const uint32_t CREAM = 0xfaecd0, INK = 0x24140f, EBONY = 0x21130f, EBONY2 = 0x38231b, RED = 0xd63a1e, PETROL = 0x0d5257, PETROL2 = 0x093b40, BRASS = 0xe8b95c, SPRUCE = 0xe9c183;
+static uint32_t mixc(uint32_t a, uint32_t b, float t) { uint32_t r = 0; for (int s = 0; s <= 16; s += 8) r |= uint32_t((a >> s & 255) * (1 - t) + (b >> s & 255) * t) << s; return r; }
+static const uint32_t TXT = 0xeeedff, DIM = 0xa4a2c4, BG0 = 0x0e0d18, BG1 = 0x06060b, GLASS0 = 0x1b1a2b, GLASS1 = 0x12111d, WELL = 0x08080f;
+static const uint32_t SCN[3] = {0x3fb6ff, 0x9d7bff, 0xff5a96};      // scene colours, blended while morphing
+static const uint32_t ELC[NEL] = {0x54f0dc, 0x9d7bff, 0xff7a6b, 0xd6f95a};
 
 class SaitenwerkUI : public UI {
   enum Kind { KNOB, MENU, FADER, PAD, SCENE, BAR, BTN, KEYS, STRUM };
   struct Hit { Kind k; float x, y, w, h; int p; std::function<void()> f; };
   struct Menu { bool on = false; float x, y, w, rowh; int rows, cols; std::vector<std::string> items; int sel; std::function<void(int)> pick; } menu;
   float v[P_COUNT]; std::vector<Hit> hits; Hit drag; bool dragging = false; float dx0 = 0, dy0 = 0, dv = 0, mx = 0, my = 0; int page = 0, el = 0, cur = 0, note = -1, lastString = -1, oct = 0, hover = -1; double lastClick = 0; float lcx = 0, lcy = 0;
-  float gain = 1, shp[NEL][240]; bool live[NEL] = {}; FontId reg, bold; Engine* eng = nullptr; bool dirtyName = true, edited = false; int idle = 0;
+  float ref = .05f, lvl = 0, shp[240], hist[ROWS + 1][NEL * 2][PTS] = {}; double clock = 0; int frame = 0; uint32_t acc = SCN[1]; FontId reg, bold; Engine* eng = nullptr; bool dirtyName = true, edited = false; int idle = 0;
   Engine* engine() { if (!eng) if (auto* p = static_cast<SaitenwerkPlugin*>(getPluginInstancePointer())) eng = &p->e; return eng; }
 
   void set(int p, float x) { const ParamDef& d = params()[p]; x = std::max(d.min, std::min(d.max, x)); if (d.fmt == LIST) x = std::floor(x + .5f); if (x == v[p]) return; v[p] = x; setParameterValue(uint32_t(p), x); dirtyName = true; }
@@ -41,118 +46,128 @@ class SaitenwerkUI : public UI {
   float tw(const std::string& s, float size, bool b = false) { if (s.empty()) return 0; fontFaceId(b ? bold : reg); fontSize(size); Rectangle<float> r; textAlign(ALIGN_LEFT | ALIGN_MIDDLE); return textBounds(0, 0, s.c_str(), nullptr, r); }
   void fit(float x, float y, std::string s, float size, float w, const Color& c, int al) { while (size > 12 && tw(s, size) > w) size -= .5f; txt(x, y, s, size, c, al); }
   void hit(Kind k, float x, float y, float w, float h, int p, std::function<void()> f = nullptr) { hits.push_back({k, x, y, w, h, p, f}); }
-  void button(float x, float y, float w, float h, const std::string& s, bool on, bool dark, std::function<void()> f) {
-    const bool hv = !menu.on && mx >= x && mx < x + w && my >= y && my < y + h; if (on) box(x, y, w, h, 5, rgb(RED)); else { beginPath(); roundedRect(x + .75f, y + .75f, w - 1.5f, h - 1.5f, 5); fillColor(rgb(dark ? CREAM : INK, hv ? .18f : .06f)); fill(); strokeWidth(1.5f); strokeColor(rgb(dark ? CREAM : INK, .55f)); stroke(); }
-    fit(x + w / 2, y + h / 2 + 1, s, 15, w - 10, rgb(on || dark ? CREAM : INK), ALIGN_CENTER); hit(BTN, x, y, w, h, -1, f);
+  void glow(float w, uint32_t c, float a = 1) { strokeWidth(w * 5); strokeColor(rgb(c, .07f * a)); stroke(); strokeWidth(w * 2.6f); strokeColor(rgb(c, .16f * a)); stroke(); strokeWidth(w); strokeColor(rgb(c, a)); stroke(); }
+  void halo(float x, float y, float r, uint32_t c, float a) { beginPath(); circle(x, y, r); fillPaint(radialGradient(x, y, 0, r, rgb(c, a), rgb(c, 0))); fill(); }
+  void panel(float x, float y, float w, float h, const char* title = nullptr, uint32_t c = TXT) {
+    beginPath(); roundedRect(x + .5f, y + .5f, w - 1, h - 1, 12); fillPaint(linearGradient(0, y, 0, y + h, rgb(GLASS0, .92f), rgb(GLASS1, .92f))); fill(); strokeWidth(1); strokePaint(linearGradient(0, y, 0, y + h, rgb(0xffffff, .16f), rgb(0xffffff, .03f))); stroke();
+    if (title) txt(x + 16, y + 19, title, 16, rgb(c), ALIGN_LEFT, true);
   }
-  void knob(float cx, float y, float w, int p, bool dark) {
-    const ParamDef& d = params()[p]; const Color fg = rgb(dark ? CREAM : INK); const float r = 20, cy = y + 45;
-    fit(cx, y + 7, d.label, 14, w - 6, rgb(dark ? CREAM : INK, .85f), ALIGN_CENTER);
-    if (d.fmt == LIST) { const float bw = w - 10; beginPath(); roundedRect(cx - bw / 2, cy - 15, bw, 30, 5); fillPaint(linearGradient(0, cy - 15, 0, cy + 15, rgb(dark ? 0x120a08 : 0xfff6e2), rgb(dark ? 0x2b1a14 : 0xf3dfb8))); fill(); strokeWidth(1); strokeColor(rgb(dark ? CREAM : INK, .35f)); stroke();
-      fit(cx, cy + 1, fmtParam(p, v[p]), 14.5f, bw - 8, fg, ALIGN_CENTER); hit(MENU, cx - bw / 2, cy - 15, bw, 30, p); return; }
-    const float n = (v[p] - d.min) / (d.max - d.min), a0 = float(M_PI) * .75f, a1 = float(M_PI) * 2.25f, a = a0 + (a1 - a0) * n, z = d.min < 0 ? a0 + (a1 - a0) * (-d.min / (d.max - d.min)) : a0;
-    strokeWidth(3.5f); lineCap(ROUND); beginPath(); arc(cx, cy, r + 5, a0, a1, CW); strokeColor(rgb(dark ? CREAM : INK, .18f)); stroke();
-    if (std::fabs(a - z) > .02f) { beginPath(); arc(cx, cy, r + 5, std::min(a, z), std::max(a, z), CW); strokeColor(rgb(RED)); stroke(); }
-    beginPath(); circle(cx, cy + 3, r); fillPaint(radialGradient(cx, cy + 4, r * .7f, r * 1.25f, rgb(0x000000, .45f), rgb(0x000000, 0))); fill();
-    beginPath(); circle(cx, cy, r - 1); fillPaint(linearGradient(cx - r * .6f, cy - r, cx + r * .6f, cy + r, rgb(0x6a4a3b), rgb(0x1a0e0a))); fill();
-    beginPath(); circle(cx, cy, r - 5); fillPaint(linearGradient(cx - r * .5f, cy - r, cx + r * .5f, cy + r, rgb(0x3b251c), rgb(0x24150f))); fill();
-    line(cx + std::cos(a) * 6, cy + std::sin(a) * 6, cx + std::cos(a) * (r - 4), cy + std::sin(a) * (r - 4), 3, rgb(CREAM));
-    fit(cx, y + 80, fmtParam(p, v[p]), 14.5f, w - 4, fg, ALIGN_CENTER); hit(KNOB, cx - w / 2, y + 12, w, 74, p);
+  bool over(float x, float y, float w, float h) const { return !menu.on && mx >= x && mx < x + w && my >= y && my < y + h; }
+  void button(float x, float y, float w, float h, const std::string& s, bool on, uint32_t c, std::function<void()> f) {
+    const float r = h / 2; beginPath(); roundedRect(x + 1, y + 1, w - 2, h - 2, r - 1);
+    if (on) { fillColor(rgb(c, .2f)); fill(); glow(1.3f, c); } else { fillColor(rgb(0xffffff, over(x, y, w, h) ? .12f : .05f)); fill(); strokeWidth(1); strokeColor(rgb(0xffffff, .16f)); stroke(); }
+    fit(x + w / 2, y + h / 2 + 1, s, 15, w - 16, rgb(on ? 0xffffff : TXT, on ? 1 : .85f), ALIGN_CENTER); hit(BTN, x, y, w, h, -1, f);
   }
+  void knob(float cx, float y, float w, int p, uint32_t c) {
+    const ParamDef& d = params()[p]; const float r = 23, cy = y + 43; fit(cx, y + 6, d.label, 14, w - 6, rgb(DIM), ALIGN_CENTER);
+    if (d.fmt == LIST) { const float bw = std::min(w - 10, 124.f); beginPath(); roundedRect(cx - bw / 2, cy - 16, bw, 32, 9); fillColor(rgb(over(cx - bw / 2, cy - 16, bw, 32) ? 0x232238 : WELL)); fill(); strokeWidth(1.2f); strokeColor(rgb(c, .55f)); stroke(); fit(cx - 5, cy + 1, fmtParam(p, v[p]), 14.5f, bw - 28, rgb(TXT), ALIGN_CENTER);
+      beginPath(); moveTo(cx + bw / 2 - 16, cy - 2); lineTo(cx + bw / 2 - 12, cy + 3); lineTo(cx + bw / 2 - 8, cy - 2); strokeWidth(1.5f); strokeColor(rgb(c)); stroke(); hit(MENU, cx - bw / 2, cy - 16, bw, 32, p); return; }
+    const float n = (v[p] - d.min) / (d.max - d.min), a0 = float(M_PI) * .75f, a1 = float(M_PI) * 2.25f, a = a0 + (a1 - a0) * n, z = d.min < 0 ? (a0 + a1) / 2 : a0; const bool hot = (dragging && drag.k == KNOB && drag.p == p) || over(cx - w / 2, y + 12, w, 74);
+    beginPath(); circle(cx, cy, r - 6); fillPaint(linearGradient(0, cy - r, 0, cy + r, rgb(hot ? 0x3a3858 : 0x2b2a42), rgb(0x100f1a))); fill(); strokeWidth(1); strokeColor(rgb(0xffffff, .12f)); stroke();
+    lineCap(ROUND); beginPath(); arc(cx, cy, r, a0, a1, CW); strokeWidth(3); strokeColor(rgb(0xffffff, .1f)); stroke(); if (std::fabs(a - z) > .02f) { beginPath(); arc(cx, cy, r, std::min(a, z), std::max(a, z), CW); glow(3, c); }
+    const float px = cx + std::cos(a) * r, py = cy + std::sin(a) * r; halo(px, py, 11, c, .55f); disc(px, py, 3.4f, rgb(0xffffff));
+    fit(cx, y + 82, fmtParam(p, v[p]), 14.5f, w - 4, rgb(TXT), ALIGN_CENTER); hit(KNOB, cx - w / 2, y + 12, w, 78, p);
+  }
+  template <int N> void group(float x, float y, float w, const char* t, const int (&ps)[N], int off, uint32_t c) { panel(x, y, w, 128, t, c); const float cw = (w - 12) / N; for (int i = 0; i < N; i++) knob(x + 6 + cw * (i + .5f), y + 34, cw, ps[i] + off, c); }
 
   // ---- parts
-  void top() {
-    grad(0, 0, W, TOP, 0, rgb(EBONY2), rgb(EBONY)); txt(24, TOP / 2 + 1, "Saitenwerk", 31, rgb(CREAM), ALIGN_LEFT, true);
-    button(200, 11, 92, 36, "Spielen", page == 0, true, [this] { page = 0; }); button(298, 11, 112, 36, "Klang bauen", page == 1, true, [this] { page = 1; });
-    const int n = int(presets().size()); button(438, 11, 36, 36, "<", false, true, [this, n] { load((cur + n - 1) % n); }); button(786, 11, 36, 36, ">", false, true, [this, n] { load((cur + 1) % n); });
-    box(480, 11, 300, 36, 5, rgb(CREAM)); fit(630, 30, std::string(presets()[cur].name) + (edited ? " (geändert)" : ""), 18, 280, rgb(INK), ALIGN_CENTER);
-    hit(BTN, 480, 11, 300, 36, -1, [this] { std::vector<std::string> s; for (auto& p : presets()) s.push_back(p.name); open(300, TOP + 2, 210, 30, 3, s, cur, [this](int k) { load(k); }); });
-    static const int mv[4] = {16, 8, 5, 4}; char b[40]; snprintf(b, 40, "%d / %d Stimmen", engine() ? eng->count() : 0, int(v[P_MONO] + .5f) ? 1 : mv[els() - 1]); txt(958, 30, b, 16, rgb(CREAM), ALIGN_RIGHT);
-    txt(1012, 30, "Volume", 15, rgb(CREAM, .85f), ALIGN_CENTER); const float x = 1044, w = 130; box(x, 27, w, 5, 2, rgb(CREAM, .25f)); box(x, 27, w * v[P_VOL], 5, 2, rgb(RED)); box(x + w * v[P_VOL] - 6, 17, 12, 25, 3, rgb(CREAM)); hit(BAR, x - 6, 10, w + 12, 38, P_VOL);
+  void back() {
+    beginPath(); rect(0, 0, W, H); fillPaint(linearGradient(0, 0, 0, H, rgb(BG0), rgb(BG1))); fill();
+    beginPath(); rect(0, 0, W, H); fillPaint(radialGradient(SX, 300, 20, 620, rgb(acc, .15f + .12f * lvl), rgb(acc, 0))); fill(); beginPath(); rect(0, 0, W, H); fillPaint(radialGradient(HX + 60, 120, 20, 460, rgb(ELC[0], .09f), rgb(ELC[0], 0))); fill();
   }
-  void soundboard() {
-    grad(0, TOP, W, 320, 0, rgb(0xf0cf97), rgb(0xd9ab62)); save(); scissor(0, TOP, W, 320);
-    for (int i = 0; i < 64; i++) { const float y = TOP + i * 5.1f, q = std::sin(i * 1.7f) * 3; beginPath(); moveTo(0, y); bezierTo(W * .3f, y + q, W * .7f, y - q, W, y + q * .4f); strokeWidth(i % 4 ? .8f : 1.6f); strokeColor(rgb(0x9a6224, i % 4 ? .16f : .24f)); stroke(); }
-    // rosette and hole
-    disc(HX, HY, HR + 27, rgb(0x6b3a16, .35f)); disc(HX, HY, HR + 24, rgb(PETROL)); disc(HX, HY, HR + 20, rgb(CREAM));
-    for (int i = 0; i < 72; i++) { const float a = i * float(M_PI) / 36; beginPath(); moveTo(HX + std::cos(a) * (HR + 6), HY + std::sin(a) * (HR + 6)); lineTo(HX + std::cos(a + .0436f) * (HR + 18), HY + std::sin(a + .0436f) * (HR + 18)); lineTo(HX + std::cos(a + .0873f) * (HR + 6), HY + std::sin(a + .0873f) * (HR + 6)); closePath(); fillColor(rgb(i % 2 ? PETROL : RED)); fill(); }
-    disc(HX, HY, HR + 5, rgb(CREAM)); beginPath(); circle(HX, HY, HR + 2); fillPaint(radialGradient(HX - 20, HY - 30, 20, HR + 10, rgb(0x3a2016), rgb(0x0f0705))); fill();
-    // neck
-    const float ny = SY - 78, nh = 156, nx = 500; box(0, ny + 7, nx + 4, nh, 0, rgb(0x5a3010, .35f)); grad(0, ny, nx, nh, 0, rgb(0x3d271d), rgb(0x1d100c));
-    for (int i = 0; i < 9; i++) { const float x = NUTX + (BRX - NUTX) * (1 - std::pow(2.f, -i / 12.f)) * .999f + (i ? 0 : 0); if (i) { box(x - 2, ny, 4, nh, 1, rgb(0xc9b28a)); box(x - 2, ny, 1.5f, nh, 0, rgb(0xfff4d6, .8f)); } if (i == 3 || i == 5 || i == 7) { const float x0 = NUTX + (BRX - NUTX) * (1 - std::pow(2.f, -(i - 1) / 12.f)); disc((x + x0) / 2, SY, 8, rgb(CREAM, .85f)); } }
-    box(NUTX - 9, ny, 10, nh, 1, rgb(CREAM)); // nut
-    box(BRX - 14, SY - 96 + 7, 54, 192, 8, rgb(0x5a3010, .4f)); grad(BRX - 14, SY - 96, 54, 192, 8, rgb(0x4a3024), rgb(0x1d100c)); box(BRX - 3, SY - 82, 7, 164, 2, rgb(CREAM));
-    hit(STRUM, 0, TOP, W, 320, -1);
-    // strings: A and B of each element
-    float m = 0; for (int k = 0; k < NEL; k++) { live[k] = k < els() && engine() && eng->shape(k, shp[k], 120); if (live[k]) for (float x : shp[k]) m = std::max(m, std::fabs(x)); }
-    gain += ((m > .002f ? 1 / std::max(m, .09f) : 1) - gain) * .15f; const float g = std::min(gain * m, 1.f) / std::max(m, 1e-4f);
-    for (int pass = 0; pass < 2; pass++) for (int k = 0; k < NEL; k++) for (int q = 0; q < 2; q++) {
-      const int s = k * 2 + q; const float y = SY - 66 + s * 18.86f, th = 1.3f + (7 - s) * .32f; const bool act = k < els(); disc(BRX + 24, y, 4.5f, rgb(CREAM));
-      beginPath(); for (int i = 0; i < 120; i++) { const float x = NUTX + (BRX - NUTX) * i / 119, d = live[k] ? shp[k][q * 120 + i] * g * 19 : 0; i ? lineTo(x, y + d + (pass ? 0 : 5)) : moveTo(x, y + (pass ? 0 : 5)); } lineTo(BRX + 24, y + (pass ? 0 : 5)); lineJoin(ROUND);
-      strokeWidth(pass ? th : th + 1); strokeColor(pass ? (act ? (s < 5 ? rgb(0xf2c76e) : rgb(0xfff8ea)) : rgb(0xb89a68, .8f)) : rgb(0x1c0c04, .35f)); stroke(); }
-    // modulation ball
-    const float r = HR - 24, bx = HX + (ctl(C_BALLX) * 2 - 1) * r * .92f, by = HY - (ctl(C_BALLY) * 2 - 1) * r * .92f; line(HX - r, by, HX + r, by, 1, rgb(CREAM, .3f)); line(bx, HY - r, bx, HY + r, 1, rgb(CREAM, .3f));
-    disc(bx + 3, by + 7, 20, rgb(0, .5f)); beginPath(); circle(bx, by, 19); fillPaint(radialGradient(bx - 7, by - 8, 2, 26, rgb(0xff8a66), rgb(0x9c1c08))); fill(); disc(bx - 7, by - 8, 4, rgb(0xffffff, .6f));
-    hit(PAD, HX - HR, HY - HR, 2 * HR, 2 * HR, C_BALLX);
-    txt(914, TOP + 282, "Ball waagerecht: " + dst(C_BALLX, 0, v), 15, rgb(INK)); txt(914, TOP + 302, "Ball senkrecht: " + dst(C_BALLY, 0, v), 15, rgb(INK));
-    txt(24, TOP + 22, "Über die Saiten streichen spielt einen Akkord", 15, rgb(INK, .8f)); restore();
+  void top() {
+    static const char* const PG[3] = {"Spielen", "Klang", "Modulation"}; line(0, TOP - .5f, W, TOP - .5f, 1, rgb(0xffffff, .09f));
+    for (int i = 0; i < 5; i++) { const float h = 7 + 9 * std::fabs(std::sin(float(clock) * 1.6f + i * .9f)) * (.35f + lvl); beginPath(); moveTo(28 + i * 6, 29 - h); lineTo(28 + i * 6, 29 + h); lineCap(ROUND); glow(2.4f, acc); } txt(68, 30, "Saitenwerk", 25, rgb(TXT), ALIGN_LEFT, true);
+    for (int i = 0; i < 3; i++) button(226 + i * 106, 12, 100, 34, PG[i], page == i, acc, [this, i] { page = i; });
+    const int n = int(presets().size()); const float x = 560, w = 290; beginPath(); roundedRect(x + 1, 13, w - 2, 32, 16); fillColor(rgb(over(x, 12, w, 34) ? 0x232238 : WELL)); fill(); strokeWidth(1); strokeColor(rgb(acc, .6f)); stroke(); fit(x + w / 2, 30, std::string(presets()[cur].name) + (edited ? " *" : ""), 17, w - 84, rgb(0xffffff), ALIGN_CENTER);
+    hit(BTN, x, 12, w, 34, -1, [this] { std::vector<std::string> s; for (auto& p : presets()) s.push_back(p.name); open(385, TOP + 4, 210, 31, 3, s, cur, [this](int k) { load(k); }); });
+    for (int q = -1; q <= 1; q += 2) { const float cx = q < 0 ? x + 20 : x + w - 20; beginPath(); moveTo(cx - q * 3, 23); lineTo(cx + q * 3, 29); lineTo(cx - q * 3, 35); strokeWidth(2); strokeColor(rgb(over(cx - 20, 12, 40, 34) ? 0xffffff : DIM)); stroke(); hit(BTN, cx - 20, 12, 40, 34, -1, [this, n, q] { load((cur + n + q) % n); }); }
+    static const int mv[4] = {16, 8, 5, 4}; const int act = engine() ? eng->count() : 0, mxv = int(v[P_MONO] + .5f) ? 1 : mv[els() - 1]; for (int i = 0; i < mxv; i++) box(880 + i * 7, 17, 4, 11, 2, i < act ? rgb(acc) : rgb(0xffffff, .14f)); char b[40]; snprintf(b, 40, "%d / %d Stimmen", act, mxv); txt(880, 39, b, 13, rgb(DIM));
+    txt(1010, 30, "Volume", 14, rgb(DIM)); const float vx = 1078, vw = 96, t = v[P_VOL]; box(vx, 27, vw, 4, 2, rgb(0xffffff, .13f)); beginPath(); moveTo(vx, 29); lineTo(vx + vw * t, 29); glow(3, acc); halo(vx + vw * t, 29, 15, acc, .6f); disc(vx + vw * t, 29, 6, rgb(0xffffff)); hit(BAR, vx - 6, 12, vw + 12, 34, P_VOL);
+  }
+  // One sample of all strings per picture; older ones drift into the distance
+  void capture() {
+    clock += 1 / 60.; float m = 0, cur_[NEL * 2][PTS] = {}; for (int k = 0; k < els(); k++) if (engine() && eng->shape(k, shp, 120)) for (int q = 0; q < 2; q++) for (int i = 0; i < PTS; i++) { float x = 0, ws = 0; for (int j = -7; j <= 7; j++) { const int a = i * 2 + j; if (a < 0 || a > 119) continue; const float g = std::exp(-j * j / 18.f); x += g * shp[q * 120 + a]; ws += g; } const float u = i / float(PTS - 1); x = x / ws * std::min(1.f, 9 * u * (1 - u)); cur_[k * 2 + q][i] = x; m = std::max(m, std::fabs(x)); }
+    ref = std::max(std::max(ref * .996f, m), .05f); lvl += (std::min(1.f, m / ref) - lvl) * (m / ref > lvl ? .4f : .05f);
+    if (frame++ % 4 == 0) std::memmove(hist[1], hist[0], sizeof hist[0] * ROWS);
+    for (int s = 0; s < NEL * 2; s++) for (int i = 0; i < PTS; i++) { const float u = i / float(PTS - 1), env = std::sin(float(M_PI) * u), idle = .1f * env * std::sin(u * (5 + s * 1.3f) + float(clock) * (.8f + .17f * s) + s * 1.1f) * (1 - lvl); hist[0][s][i] = cur_[s][i] / ref + idle; }
+  }
+  void curve(const float* h, float x0, float dx, float y, float amp, bool start = true) { float px = x0, py = y - h[0] * amp; if (start) moveTo(px, py); for (int i = 1; i < PTS; i++) { const float x = x0 + dx * i, yy = y - h[i] * amp; quadTo(px, py, (px + x) / 2, (py + yy) / 2); px = x; py = yy; } lineTo(px, py); }
+  void stage() {
+    save(); scissor(0, TOP, 872, 340); const float ph = (frame % 4) / 4.f; lineJoin(ROUND); lineCap(ROUND); hit(STRUM, 0, TOP, 872, 340, -1);
+    for (int r = ROWS; r >= 0; r--) { const float z = r ? std::min(1.f, (r - 1 + ph) / ROWS) : 0, p = 1 / (1 + 1.5f * z), y = ST + 18 + (SB - 86 - ST) * (p - .4f) / .6f, hw = 400 * p, amp = 84 * p, al = r ? .5f * (1 - z) * (1 - z) + .025f : 1;
+      for (int s = 0; s < els() * 2; s++) { const uint32_t c = s & 1 ? mixc(ELC[s / 2], acc, .85f) : ELC[s / 2]; const float x0 = SX - 20 - hw, dx = 2 * hw / (PTS - 1);
+        if (!(s & 1) && r < 7) { beginPath(); curve(hist[r][s], x0, dx, y, amp); for (int i = PTS - 1; i >= 0; i--) lineTo(x0 + dx * i, y - hist[r][s + 1][i] * amp); closePath(); fillPaint(linearGradient(x0, 0, x0 + 2 * hw, 0, rgb(ELC[s / 2], .2f * (1 - z * 2)), rgb(acc, .26f * (1 - z * 2)))); fill(); }
+        beginPath(); curve(hist[r][s], x0, dx, y, amp);
+        if (r) { strokeWidth(1.5f * p + .3f); strokeColor(rgb(c, al)); stroke(); } else glow(s & 1 ? 1.8f : 2.6f, c); } 
+      if (!r) for (int q = -1; q <= 1; q += 2) { halo(SX - 20 + q * hw, y, 16, acc, .7f); disc(SX - 20 + q * hw, y, 3.5f, rgb(0xffffff)); } }
+    fit(32, TOP + 32, presets()[cur].name, 34, 560, rgb(0xffffff), ALIGN_LEFT); txt(32, TOP + 326, "Über das Feld wischen spielt einen Akkord", 14, rgb(DIM)); restore();
+    // modulation orb
+    const float bx = ctl(C_BALLX) * 2 - 1, by = ctl(C_BALLY) * 2 - 1, r = (HR - 24) * .92f, px = HX + bx * r, py = HY - by * r, ang = std::atan2(py - HY, px - HX), dist = std::min(1.f, std::hypot(bx, by));
+    beginPath(); circle(HX, HY, HR); fillPaint(radialGradient(px, py, 4, HR * 1.5f, rgb(acc, .34f), rgb(WELL, .85f))); fill();
+    for (int i = 0; i < 90; i++) { const float a = i * float(M_PI) / 45, d = std::cos(a - ang), q = std::max(0.f, d) * std::max(0.f, d) * dist, l = 5 + 7 * q * q; beginPath(); moveTo(HX + std::cos(a) * (HR + 5), HY + std::sin(a) * (HR + 5)); lineTo(HX + std::cos(a) * (HR + 5 + l), HY + std::sin(a) * (HR + 5 + l)); strokeWidth(1.6f); strokeColor(rgb(q > .3f ? acc : 0xffffff, .16f + .84f * q * q)); stroke(); }
+    beginPath(); circle(HX, HY, HR); glow(1.3f, acc, .8f); for (int i = 1; i < 4; i++) { beginPath(); circle(HX + (px - HX) * (1 - i / 4.f) * .9f, HY + (py - HY) * (1 - i / 4.f) * .9f, HR * i / 4.f * .98f + 2); strokeWidth(1); strokeColor(rgb(0xffffff, .2f - .035f * i)); stroke(); }
+    halo(px, py, 62 + 14 * lvl, acc, .6f); halo(px, py, 26, 0xffffff, .85f); disc(px, py, 9, rgb(0xffffff)); hit(PAD, HX - HR, HY - HR, 2 * HR, 2 * HR, C_BALLX);
+    txt(HX - 8, 388, dst(C_BALLX, 0, v), 14, rgb(TXT), ALIGN_RIGHT); txt(HX + 8, 388, dst(C_BALLY, 0, v), 14, rgb(DIM)); 
   }
   void playBand() {
-    const float y = 378; grad(0, y, W, KB - y, 0, rgb(PETROL), rgb(PETROL2)); const Color fg = rgb(CREAM);
-    txt(28, y + 28, "Scenes", 22, fg, ALIGN_LEFT, true); const float x = 48, w = 360, sy = y + 128, t = v[P_SCENE];
-    for (int s = 0; s < 3; s++) { const float cx = x + w * s / 2, d = std::fabs(t * 2 - s); button(cx - (s == 0 ? 20 : s == 1 ? 48 : 76), y + 50, 96, 36, "Scene " + std::to_string(s + 1), d < .02f, true, [this, s] { poke(P_SCENE, s / 2.f); });
-      disc(cx, sy - 32, 5, rgb(d < .02f ? 0xff4a2a : d < .3f ? 0xffd24a : d < .7f ? 0x6fd28a : 0x0a2c30)); line(cx, sy - 14, cx, sy + 14, 1.5f, rgb(CREAM, .5f)); }
-    box(x - 6, sy - 5, w + 12, 10, 5, rgb(0x04191c)); grad(x + w * t - 14, sy - 21, 28, 42, 5, rgb(0xfff6e2), rgb(0xd9c094)); box(x + w * t - 1.5f, sy - 15, 3, 30, 1, rgb(RED)); hit(SCENE, x - 20, sy - 24, w + 40, 48, P_SCENE);
-    fontFaceId(reg); fontSize(16); textAlign(ALIGN_LEFT | ALIGN_TOP); textLineHeight(1.25f); fillColor(rgb(CREAM, .92f)); textBox(28, y + 174, 400, presets()[cur].hint, nullptr);
-    txt(28, KB - 22, "Regler bewegen speichert sie in der nächstliegenden Scene.", 14, rgb(CREAM, .75f));
-    static const int C[6] = {C_MOD1, C_MOD2, C_SL1, C_SL2, C_FOOT, C_BREATH};
-    for (int i = 0; i < 6; i++) { const int c = C[i]; const float cx = 500 + i * 80, fy = y + 46, fh = 168, val = ctl(c), ky = fy + fh * (1 - val); txt(cx, y + 28, SRC_NAMES[c], 15, fg, ALIGN_CENTER, true);
-      box(cx - 4, fy, 8, fh, 4, rgb(0x04191c)); if (c == C_MOD2) line(cx - 16, fy + fh / 2, cx + 16, fy + fh / 2, 1.5f, rgb(CREAM, .5f)); else box(cx - 4, ky, 8, fy + fh - ky, 4, rgb(BRASS));
-      if (engine()) { const float l = float(eng->ctlNow(c)); if (std::fabs(l - val) > .02f) disc(cx + 24, fy + fh * (1 - l), 4, rgb(0xffd24a)); }
-      disc(cx, ky + 4, 16, rgb(0, .25f)); grad(cx - 18, ky - 10, 36, 20, 4, rgb(0xfff6e2), rgb(0xd0b585)); box(cx - 14, ky - 1, 28, 2.5f, 1, rgb(RED)); hit(FADER, cx - 30, fy - 10, 60, fh + 20, c);
-      fit(cx, fy + fh + 24, dst(c, 0, v), 14, 76, rgb(CREAM), ALIGN_CENTER); fit(cx, fy + fh + 42, dst(c, 1, v), 14, 76, rgb(CREAM, .75f), ALIGN_CENTER); }
-    static const int Q[6] = {P_ATK, P_REL, P_PORTA, P_CUT, P_FXMIX, P_FXTIME}; txt(972, y + 28, "Quick Edit", 22, fg, ALIGN_LEFT, true); for (int i = 0; i < 6; i++) knob(1006 + i % 3 * 78, y + 52 + i / 3 * 104, 78, Q[i], true);
+    const float y = 408, h = 246; panel(20, y, 400, h, "Scenes"); const float x = 56, w = 328, sy = y + 104, t = v[P_SCENE];
+    for (int s = 0; s < 3; s++) { const float cx = x + w * s / 2, d = std::fabs(t * 2 - s); button(cx - (s == 0 ? 20 : s == 1 ? 46 : 72), y + 38, 92, 32, "Scene " + std::to_string(s + 1), d < .02f, SCN[s], [this, s] { poke(P_SCENE, s / 2.f); }); }
+    beginPath(); moveTo(x, sy); lineTo(x + w, sy); strokeWidth(12); strokePaint(linearGradient(x, 0, x + w / 2, 0, rgb(SCN[0], .22f), rgb(SCN[1], .22f))); lineCap(ROUND); stroke();
+    for (int s = 0; s < 2; s++) { beginPath(); moveTo(x + w * s / 2, sy); lineTo(x + w * (s + 1) / 2, sy); strokeWidth(4); strokePaint(linearGradient(x + w * s / 2, 0, x + w * (s + 1) / 2, 0, rgb(SCN[s]), rgb(SCN[s + 1]))); stroke(); } for (int s = 0; s < 3; s++) { disc(x + w * s / 2, sy, 7, rgb(BG1)); disc(x + w * s / 2, sy, 4.5f, rgb(SCN[s])); }
+    halo(x + w * t, sy, 34, acc, .75f); disc(x + w * t, sy, 13, rgb(0xffffff)); disc(x + w * t, sy, 7, rgb(acc)); hit(SCENE, x - 20, sy - 24, w + 40, 48, P_SCENE);
+    fontFaceId(reg); fontSize(15); textAlign(ALIGN_LEFT | ALIGN_TOP); textLineHeight(1.25f); fillColor(rgb(TXT, .9f)); textBox(36, y + 138, 368, presets()[cur].hint, nullptr); txt(36, y + h - 18, "Regler speichern in der nächsten Scene", 13, rgb(DIM));
+    panel(430, y, 480, h); static const int C[6] = {C_MOD1, C_MOD2, C_SL1, C_SL2, C_FOOT, C_BREATH};
+    for (int i = 0; i < 6; i++) { const int c = C[i]; const float cx = 470 + i * 80, fy = y + 44, fh = 138, val = ctl(c), ky = fy + fh * (1 - val), z = c == C_MOD2 ? fy + fh / 2 : fy + fh; txt(cx, y + 20, SRC_NAMES[c], 15, rgb(TXT), ALIGN_CENTER, true);
+      box(cx - 15, fy - 8, 30, fh + 16, 15, rgb(WELL)); for (int k = 0; k < 12; k++) { const float ty = fy + fh * k / 11, on = (ty - ky) * (ty - z) <= 0; box(cx - 6, ty - 1.5f, 12, 3, 1.5f, on ? rgb(acc) : rgb(0xffffff, .1f)); }
+      if (engine()) { const float l = float(eng->ctlNow(c)); if (std::fabs(l - val) > .02f) disc(cx + 22, fy + fh * (1 - l), 3.5f, rgb(ELC[0])); }
+      halo(cx, ky, 24, acc, .7f); box(cx - 13, ky - 5, 26, 10, 5, rgb(0xffffff)); hit(FADER, cx - 30, fy - 10, 60, fh + 20, c); fit(cx, y + h - 42, dst(c, 0, v), 14, 76, rgb(TXT), ALIGN_CENTER); fit(cx, y + h - 22, dst(c, 1, v), 13, 76, rgb(DIM), ALIGN_CENTER); }
+    panel(920, y, 260, h); static const int Q[6] = {P_ATK, P_REL, P_PORTA, P_CUT, P_FXMIX, P_FXTIME}; for (int i = 0; i < 6; i++) knob(968 + i % 3 * 82, y + 16 + i / 3 * 114, 80, Q[i], acc);
   }
-  void editPage() {
-    grad(0, TOP, W, 268, 0, rgb(0xf6dfb4), rgb(SPRUCE)); const float x0 = 24, tw10 = (W - 48) / 10;
-    for (int k = 0; k < NEL; k++) { const bool on = k < els(); button(x0 + k * 116, TOP + 12, 108, 34, on ? "Element " + std::to_string(k + 1) : "+ Element " + std::to_string(k + 1), on && el == k, false, [this, k] { if (k >= els()) poke(P_ELS, float(k)); el = k; }); }
-    if (els() > 1) button(500, TOP + 12, 170, 34, "Letztes Element aus", false, false, [this] { poke(P_ELS, v[P_ELS] - 1); el = std::min(el, els() - 1); });
-    button(W - 24 - 190, TOP + 12, 190, 34, "Auf alle kopieren", false, false, [this] { for (int k = 0; k < els(); k++) if (k != el) for (int i = 0; i < E_COUNT; i++) poke(k * E_COUNT + i, v[el * E_COUNT + i]); });
-    static const int O[19] = {E_DRV, E_MODE, E_RATE, E_HARD, E_NOISE, E_DRIVE, E_BODY, E_BAMT, E_WIDTH, E_LEVEL, E_TUNE, E_SPLIT, E_MIXB, E_CROSS, E_POS, E_DECAY, E_DAMP, E_STIFF, E_FB};
-    for (int i = 0; i < 19; i++) { const int r = i / 10; const float w = r ? (W - 48) / 9 : tw10; knob(x0 + w * (i % 10 + .5f), TOP + 62 + r * 100, w, el * E_COUNT + O[i], false); }
-    const float y2 = TOP + 268; grad(0, y2, W, 196, 0, rgb(EBONY2), rgb(EBONY));
-    static const int G[2][12] = {{P_CUT, P_RES, P_SHAPE, P_KEY, P_ATK, P_DEC, P_SUS, P_REL, P_PORTA, P_MONO, P_VEL, P_LFO}, {P_LDEL, P_VIB, P_FX, P_FXMIX, P_FXTIME, P_FXDEP, P_EQ1, P_EQ2, P_EQ3, P_EQ4, -1, -1}};
-    for (int i = 0; i < 12; i++) knob(x0 + 96 * (i + .5f), y2 + 8, 96, G[0][i], true); for (int i = 0; i < 10; i++) knob(x0 + 115.2f * (i + .5f), y2 + 102, 115, G[1][i], true);
-    const float y3 = y2 + 196; grad(0, y3, W, KB - y3, 0, rgb(PETROL), rgb(PETROL2));
-    for (int s = 0; s < NSRC; s++) { const float x = x0 + s / 4 * 390, y = y3 + 6 + s % 4 * 33.5f; txt(x, y + 16, SRC_NAMES[s], 15, rgb(CREAM), ALIGN_LEFT, true);
-      for (int k = 0; k < 2; k++) { const int q = P_R + s * 4 + k * 2; const float bx = x + 82 + k * 148; box(bx, y + 2, 140, 28, 4, rgb(0x04191c)); const bool on = v[q] > .5f; fit(bx + (on ? 48 : 70), y + 17, fmtParam(q, v[q]), 14, on ? 86 : 130, rgb(CREAM, on ? 1 : .55f), ALIGN_CENTER); hit(MENU, bx, y + 2, on ? 94 : 140, 28, q);
-        if (on) { box(bx + 97, y + 5, 40, 22, 3, rgb(CREAM, .16f)); const float a = v[q + 1]; box(a < 0 ? bx + 117 + a * 20 : bx + 117, y + 5, std::fabs(a) * 20, 22, 2, rgb(RED)); char b[12]; snprintf(b, 12, "%+.0f", a * 100); txt(bx + 117, y + 17, b, 13, rgb(0xffffff), ALIGN_CENTER); hit(KNOB, bx + 95, y + 2, 45, 28, q + 1); } } }
+  void soundPage() {
+    for (int k = 0; k < NEL; k++) { const bool on = k < els(); button(20 + k * 128, TOP + 11, 120, 34, on ? "Element " + std::to_string(k + 1) : "+ Element " + std::to_string(k + 1), on && el == k, ELC[k], [this, k] { if (k >= els()) poke(P_ELS, float(k)); el = k; }); }
+    if (els() > 1) button(540, TOP + 11, 180, 34, "Letztes Element aus", false, acc, [this] { poke(P_ELS, v[P_ELS] - 1); el = std::min(el, els() - 1); });
+    button(W - 200, TOP + 11, 180, 34, "Auf alle kopieren", false, acc, [this] { for (int k = 0; k < els(); k++) if (k != el) for (int i = 0; i < E_COUNT; i++) poke(k * E_COUNT + i, v[el * E_COUNT + i]); });
+    static const int A[5] = {E_DRV, E_MODE, E_RATE, E_HARD, E_NOISE}, B[5] = {E_DRIVE, E_BODY, E_BAMT, E_WIDTH, E_LEVEL}, C[5] = {E_TUNE, E_SPLIT, E_MIXB, E_CROSS, E_POS}, D[4] = {E_DECAY, E_DAMP, E_STIFF, E_FB};
+    static const int F[4] = {P_CUT, P_RES, P_SHAPE, P_KEY}, G[4] = {P_ATK, P_DEC, P_SUS, P_REL}, S[3] = {P_PORTA, P_MONO, P_VEL}, L[3] = {P_LFO, P_LDEL, P_VIB}, X[4] = {P_FX, P_FXMIX, P_FXTIME, P_FXDEP}, Q[4] = {P_EQ1, P_EQ2, P_EQ3, P_EQ4};
+    const int o = el * E_COUNT; const uint32_t c = ELC[el]; const float y = TOP + 54, s = 137; group(20, y, 575, "Anregung", A, o, c); group(605, y, 575, "Ausgang", B, o, c); group(20, y + s, 575, "Saiten", C, o, c); group(605, y + s, 575, "Schwingung", D, o, c);
+    group(20, y + 2 * s, 400, "Filter", F, 0, acc); group(430, y + 2 * s, 400, "Hüllkurve", G, 0, acc); group(840, y + 2 * s, 340, "Spiel", S, 0, acc); group(20, y + 3 * s, 300, "LFO", L, 0, acc); group(330, y + 3 * s, 440, "Raum", X, 0, acc); group(780, y + 3 * s, 400, "Equalizer", Q, 0, acc);
+  }
+  void modPage() {
+    for (int s = 0; s < NSRC; s++) { const float w = 380, h = 143, x = 20 + s / 4 * 390.f, y = TOP + 9 + s % 4 * 149.5f; panel(x, y, w, h, SRC_NAMES[s]);
+      if (s < NCTL) for (int k = 0; k < 3; k++) { const int q = P_S + s * 3 + k; const float bx = x + 138 + k * 78, bw = 70; box(bx, y + 11, bw, 16, 8, rgb(WELL)); if (v[q] > .01f) box(bx, y + 11, std::max(16.f, bw * v[q]), 16, 8, rgb(SCN[k], .85f)); hit(BAR, bx - 6, y + 6, bw + 12, 26, q); txt(bx + bw / 2, y + 36, "Scene " + std::to_string(k + 1), 13, rgb(DIM), ALIGN_CENTER); }
+      for (int k = 0; k < 2; k++) { const int q = P_R + s * 4 + k * 2; const float by = y + 52 + k * 43; const bool on = v[q] > .5f; beginPath(); roundedRect(x + 14, by, 168, 34, 9); fillColor(rgb(over(x + 14, by, 168, 34) ? 0x232238 : WELL)); fill(); strokeWidth(1); strokeColor(rgb(on ? acc : 0xffffff, on ? .7f : .12f)); stroke(); fit(x + 98, by + 18, fmtParam(q, v[q]), 15, 150, rgb(on ? TXT : DIM), ALIGN_CENTER); hit(MENU, x + 14, by, 168, 34, q);
+        const float ax = x + 196, aw = 120, a = v[q + 1], cx = ax + aw / 2; box(ax, by + 15, aw, 4, 2, rgb(0xffffff, .12f)); if (on) { if (std::fabs(a) > .01f) { beginPath(); moveTo(cx, by + 17); lineTo(cx + a * aw / 2, by + 17); lineCap(ROUND); glow(3, acc); } halo(cx + a * aw / 2, by + 17, 14, acc, .6f); disc(cx + a * aw / 2, by + 17, 6, rgb(0xffffff)); hit(BAR, ax - 6, by, aw + 12, 34, q + 1); } char b[12]; snprintf(b, 12, "%+.0f", a * 100); txt(x + w - 14, by + 18, on ? b : "", 15, rgb(TXT), ALIGN_RIGHT); } }
   }
   static bool black(int n) { const int k = n % 12; return k == 1 || k == 3 || k == 6 || k == 8 || k == 10; }
   void keyboard() {
-    box(0, KB, W, H - KB, 0, rgb(0x140a07)); box(0, KB, W, 3, 0, rgb(RED)); const float kw = W / 45.f; int w = 0; hit(KEYS, 0, KB, W, H - KB, -1);
-    for (int pass = 0; pass < 2; pass++) { w = 0; for (int n = 28; n <= 103; n++) { const bool b = black(n), on = engine() && eng->sounding(n); if (!b) { if (!pass) { grad(w * kw + .7f, KB + 5, kw - 1.4f, H - KB - 8, 3, rgb(on ? 0xffa084 : 0xf3e4c6), rgb(on ? 0xe2573a : 0xfffaf0)); if (n % 12 == 0) txt((w + .5f) * kw, H - 15, "C" + std::to_string(n / 12 - 1), 13, rgb(INK, .7f), ALIGN_CENTER); } w++; } else if (pass) { const float x = w * kw - kw * .31f; grad(x, KB + 3, kw * .62f, 56, 3, rgb(on ? RED : 0x0d0604), rgb(on ? 0xa02810 : 0x46302a)); } } }
+    box(0, KB, W, H - KB, 0, rgb(0x040408)); beginPath(); moveTo(0, KB + .5f); lineTo(W, KB + .5f); glow(1.4f, acc); const float kw = W / 45.f; int w = 0; hit(KEYS, 0, KB, W, H - KB, -1);
+    for (int pass = 0; pass < 2; pass++) { w = 0; for (int n = 28; n <= 103; n++) { const bool b = black(n), on = engine() && eng->sounding(n); if (!b) { if (!pass) { const float x = w * kw + 1; if (on) grad(x, KB + 5, kw - 2, H - KB - 9, 4, rgb(acc, .35f), rgb(acc)); else grad(x, KB + 5, kw - 2, H - KB - 9, 4, rgb(0x4a4968), rgb(0xa9a8cb)); if (n % 12 == 0) txt((w + .5f) * kw, H - 15, "C" + std::to_string(n / 12 - 1), 13, rgb(0x0c0b16), ALIGN_CENTER, true); } w++; }
+      else if (pass) { const float x = w * kw - kw * .31f; grad(x - 1, KB + 2, kw * .62f + 2, 58, 4, rgb(0x040408), rgb(0x040408)); if (on) grad(x, KB + 3, kw * .62f, 56, 4, rgb(acc, .5f), rgb(acc)); else grad(x, KB + 3, kw * .62f, 56, 4, rgb(0x0c0c15), rgb(0x242338)); } } }
   }
   int keyAt(float x, float y) const { const float kw = W / 45.f; int w = 0, r = -1; for (int n = 28; n <= 103; n++) if (!black(n)) { if (x >= w * kw && x < (w + 1) * kw) r = n; w++; } if (y < KB + 59) { w = 0; for (int n = 28; n <= 103; n++) if (!black(n)) w++; else if (std::fabs(x - w * kw) < kw * .31f) r = n; } return r; }
   void play(int n, float vel) { if (n == note) return; if (note >= 0) sendNote(0, uint8_t(note), 0); note = n; if (n >= 0) sendNote(0, uint8_t(n), uint8_t(20 + 107 * std::max(0.f, std::min(1.f, vel)))); }
 
   void open(float x, float y, float w, float rh, int cols, std::vector<std::string> items, int sel, std::function<void(int)> f) { menu.on = true; menu.w = w; menu.rowh = rh; menu.cols = cols; menu.items = std::move(items); menu.sel = sel; menu.pick = f; menu.rows = (int(menu.items.size()) + cols - 1) / cols; menu.x = std::max(6.f, std::min(x, W - w * cols - 16)); menu.y = std::max(TOP + 2, std::min(y, H - menu.rows * rh - 18)); }
   void drawMenu() {
-    if (!menu.on) return; const float w = menu.w * menu.cols + 12, h = menu.rows * menu.rowh + 12; box(menu.x + 3, menu.y + 8, w, h, 8, rgb(0, .45f)); box(menu.x, menu.y, w, h, 8, rgb(CREAM));
-    for (int i = 0; i < int(menu.items.size()); i++) { const float x = menu.x + 6 + i / menu.rows * menu.w, y = menu.y + 6 + i % menu.rows * menu.rowh; const bool hv = mx >= x && mx < x + menu.w && my >= y && my < y + menu.rowh, on = i == menu.sel; if (on || hv) box(x, y, menu.w, menu.rowh, 4, rgb(on ? RED : PETROL)); txt(x + 10, y + menu.rowh / 2 + 1, menu.items[i], 16, rgb(on || hv ? CREAM : INK)); }
+    if (!menu.on) return; const float w = menu.w * menu.cols + 12, h = menu.rows * menu.rowh + 12; box(0, 0, W, H, 0, rgb(0x040408, .55f)); beginPath(); roundedRect(menu.x, menu.y, w, h, 12); fillColor(rgb(0x181727)); fill(); glow(1.2f, acc, .8f);
+    for (int i = 0; i < int(menu.items.size()); i++) { const float x = menu.x + 6 + i / menu.rows * menu.w, y = menu.y + 6 + i % menu.rows * menu.rowh; const bool hv = mx >= x && mx < x + menu.w && my >= y && my < y + menu.rowh, on = i == menu.sel; if (on || hv) box(x, y + 1, menu.w, menu.rowh - 2, 8, on ? rgb(acc, .45f) : rgb(0xffffff, .1f)); txt(x + 12, y + menu.rowh / 2 + 1, menu.items[i], 16, rgb(on || hv ? 0xffffff : TXT)); }
   }
-  void drawAll() { hits.clear(); checkName(); if (page) editPage(); else { soundboard(); playBand(); } keyboard(); top(); drawMenu(); }
+  void drawAll() {
+    hits.clear(); checkName(); capture(); const float t = v[P_SCENE] * 2; acc = t < 1 ? mixc(SCN[0], SCN[1], t) : mixc(SCN[1], SCN[2], t - 1);
+    back(); if (page == 0) { stage(); playBand(); } else if (page == 1) soundPage(); else modPage(); keyboard(); top(); drawMenu();
+  }
 
   // ---- input
   void apply(const Hit& h, float x, float y, bool fine) {
     switch (h.k) {
       case KNOB: { const ParamDef& d = params()[h.p]; dv += (dy0 - y + (x - dx0)) / (fine ? 1400.f : 190.f) * (d.max - d.min); dx0 = x; dy0 = y; dv = std::max(d.min, std::min(d.max, dv)); set(h.p, dv); break; }
-      case BAR: set(h.p, (x - h.x - 6) / (h.w - 12)); break;
+      case BAR: { const ParamDef& d = params()[h.p]; float t = std::max(0.f, std::min(1.f, (x - h.x - 6) / (h.w - 12))); if (d.min < 0 && std::fabs(t - .5f) < .03f) t = .5f; set(h.p, d.min + t * (d.max - d.min)); break; }
       case SCENE: { float t = std::max(0.f, std::min(1.f, (x - h.x - 20) / (h.w - 40))); if (std::fabs(t - .5f) < .018f) t = .5f; set(h.p, t); break; }
       case FADER: { float t = std::max(0.f, std::min(1.f, 1 - (y - h.y - 10) / (h.h - 20))); if (h.p == C_MOD2 && std::fabs(t - .5f) < .03f) t = .5f; setCtl(h.p, t); break; }
       case PAD: { const float r = (HR - 24) * .92f; setCtl(C_BALLX, std::max(0.f, std::min(1.f, (x - HX) / r * .5f + .5f))); setCtl(C_BALLY, std::max(0.f, std::min(1.f, (HY - y) / r * .5f + .5f))); break; }
       case KEYS: play(y > KB - 30 ? keyAt(x, std::max(y, KB + 1.f)) : -1, (y - KB) / (H - KB)); break;
-      case STRUM: { const int s = int((y - (SY - 75.4f)) / 18.86f); if (y > SY - 76 && y < SY + 76 && s != lastString) { static const int ch[8] = {40, 47, 52, 56, 59, 64, 68, 71}; lastString = s; note = -1; if (s >= 0 && s < 8) { sendNote(0, uint8_t(ch[s]), 90); strummed.push_back({ch[s], 50}); } } break; }
+      case STRUM: { const int s = int(x / 109); if (s != lastString && s >= 0 && s < 8) { static const int ch[8] = {40, 47, 52, 56, 59, 64, 68, 71}; lastString = s; sendNote(0, uint8_t(ch[s]), uint8_t(50 + 70 * std::max(0.f, std::min(1.f, (y - TOP) / 340)))); strummed.push_back({ch[s], 50}); } break; }
       default: break;
     }
   }
@@ -171,7 +186,7 @@ protected:
   void parameterChanged(uint32_t i, float x) override { if (i < P_COUNT) { v[i] = x; dirtyName = true; if (i == P_ELS) el = std::min(el, els() - 1); } }
   void programLoaded(uint32_t k) override { cur = int(k); for (int i = 0; i < P_COUNT; i++) v[i] = presetValue(cur, i); el = 0; dirtyName = true; }
   void uiIdle() override { for (size_t i = 0; i < strummed.size();) if (--strummed[i].t <= 0) { sendNote(0, uint8_t(strummed[i].n), 0); strummed.erase(strummed.begin() + i); } else i++; repaint(); }
-  void onNanoDisplay() override { const float s = scale(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(rgb(EBONY)); fill(); save(); Graphics_scale(s); drawAll(); restore(); }
+  void onNanoDisplay() override { const float s = scale(); beginPath(); rect(0, 0, getWidth(), getHeight()); fillColor(rgb(BG1)); fill(); save(); Graphics_scale(s); drawAll(); restore(); }
   void Graphics_scale(float s) { NanoVG::scale(s, s); }
   bool onMouse(const MouseEvent& ev) override {
     const float s = scale(), x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s; mx = x; my = y; if (ev.button != 1) return false;

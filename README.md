@@ -4,7 +4,7 @@ Physical-Modeling-Synthesizer als VST3 für Windows und Mac. Ein Impuls, eine We
 
 ![Spielansicht](docs/spielen.png)
 
-[Hörprobe (MP3)](docs/hoerprobe.mp3) · [Ansicht „Klang bauen“](docs/klang-bauen.png)
+[Hörprobe (MP3)](docs/hoerprobe.mp3) · [Ansicht „Klang“](docs/klang.png) · [Ansicht „Modulation“](docs/modulation.png)
 
 ## Mac
 
@@ -23,7 +23,7 @@ Selbst bauen geht unter Linux oder WSL mit `./bauen_windows.sh`.
 ## Spielen
 
 - **Scenes:** überblenden stufenlos zwischen drei Stellungen aller Controller. Ein bewegter Regler wird in der nächstliegenden Scene gespeichert.
-- **Ball im Schallloch:** steuert zwei Ziele zugleich.
+- **Lichtkugel:** steuert zwei Ziele zugleich.
 - **Regler:** Umschalt = fein, Doppelklick = Wert des Klangs, Mausrad geht auch.
 - **Stimmen:** 16, 8, 5 oder 4, je nach Zahl der Elemente.
 
@@ -50,4 +50,4 @@ Eigene Klänge speichert die DAW.
 
 ## Rechtliches
 
-Unabhängiges Projekt ohne Originaldaten und ohne Verbindung zu Yamaha. DPF steht unter der ISC-Lizenz (`dpf/LICENSE`), die Schrift Familjen Grotesk unter der SIL OFL 1.1 (`src/OFL.txt`).
+Unabhängiges Projekt ohne Originaldaten und ohne Verbindung zu Yamaha. DPF steht unter der ISC-Lizenz (`dpf/LICENSE`), die Schrift Oxanium unter der SIL OFL 1.1 (`src/OFL.txt`).
