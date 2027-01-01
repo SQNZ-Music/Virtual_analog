@@ -1,0 +1,10 @@
+/bin/
+/bin-win/
+/build/
+/dpf/build/
+*.so
+*.o
+*.d
+__pycache__/
+.DS_Store
+wav/

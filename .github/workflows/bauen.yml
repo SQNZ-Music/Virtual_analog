@@ -1,0 +1,43 @@
+name: Plugin bauen
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64
+      - run: ./bauen_windows.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Saitenwerk-Windows-VST3, path: bin-win, if-no-files-found: error }
+  windows-pruefen:
+    needs: windows-bauen
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Saitenwerk-Windows-VST3, path: plugin }
+      - name: pluginval (ohne Oberfläche, der Testrechner hat keine Grafikkarte)
+        shell: bash
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          unzip -q pv.zip
+          ./pluginval.exe --skip-gui-tests --strictness-level 8 --validate-in-process --validate "$(cygpath -w "$PWD/plugin/Saitenwerk.vst3")"
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./bauen_mac.sh
+      - run: lipo -archs bin/Saitenwerk.vst3/Contents/MacOS/Saitenwerk
+      - name: pluginval
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --skip-gui-tests --strictness-level 8 --validate-in-process --validate "$PWD/bin/Saitenwerk.vst3"
+      - run: ditto -c -k --keepParent bin/Saitenwerk.vst3 Saitenwerk-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: Saitenwerk-Mac-VST3, path: Saitenwerk-Mac.zip, if-no-files-found: error }
