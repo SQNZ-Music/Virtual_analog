@@ -22,7 +22,7 @@ class Engine {
   struct Body { double z[20] = {}; Fdn c[4]; };
   double sr = 48000; std::vector<Voice> V; std::vector<float> tabs[8]; Body body[NEL]; Fdn fdn[8];
   std::vector<float> dl, dr; unsigned dw = 0; double lfo = 0, dt = 0, eqz[6] = {}, cs[NCTL + 1] = {}, midi[NCTL + 1], lastScene = -1, bend = 0, bs = 0, lastPitch = -1, rot[2] = {}, ring = 0, phz[2][6] = {}, hx[2] = {}, env = 0;
-  double m[D_COUNT] = {}, fxm[3] = {}, bm = 0; int fxType = -1; std::vector<int> stack;
+  double dc[2] = {}, m[D_COUNT] = {}, fxm[3] = {}, bm = 0; int fxType = -1; std::vector<int> stack;
   float s[P_COUNT], bus[NEL + 2][BLK], vl[NEL][BLK], vr[NEL][BLK]; bool pedal = false; int els = 1; uint64_t clock = 0; uint32_t seed = 1; int newest = -1;
   double rnd() { seed = seed * 1664525u + 1013904223u; return seed / 2147483648.0 - 1; }
   double ease(double ms) const { return 1 - std::exp(-BLK / (ms * .001 * sr)); }
@@ -79,7 +79,7 @@ class Engine {
   static double lin(const std::vector<float>& b, int w, double D) { const int j = int(D); const double r = D - j; return b[(w - 1 - j) & MASK] * (1 - r) + b[(w - 2 - j) & MASK] * r; }
 
   void element(Voice& vc, int k, double relT, int n) {
-    const float* q = s + k * E_COUNT; const float* qd = v + k * E_COUNT; Element& e = vc.e[k]; const int drv = int(qd[E_DRV] + .5f), mode = int(qd[E_MODE] + .5f), wv = drv - NWAVE0;
+    const float* q = s + elp(k); const float* qd = v + elp(k); Element& e = vc.e[k]; const int drv = int(qd[E_DRV] + .5f), mode = int(qd[E_MODE] + .5f), wv = drv - NWAVE0;
     const std::vector<float>& tab = tabs[wv >= 0 ? 0 : drv];
     const double hz = cl(440 * std::pow(2., (vc.pitch - 69 + q[E_TUNE] + bs * 2 + m[D_PITCH]) / 12), 8, sr / 8), hzB = cl(hz * std::pow(2., (q[E_SPLIT] + m[D_DET] * 2) / 12), 8, sr / 6);
     const double damp = std::pow(mod(D_DAMP, q[E_DAMP]), 1.5) * .93, st = mod(D_STIFF, q[E_STIFF]), fb = mod(D_FB, q[E_FB]);
@@ -140,7 +140,7 @@ class Engine {
   }
   void bodies(int k, int n) {
     static const double M[2][5][3] = {{{104, 9, 1}, {232, 11, .9}, {392, 9, .5}, {587, 9, .5}, {1760, 10, .25}}, {{86, 6, .8}, {238, 8, .9}, {515, 9, .8}, {1160, 10, .6}, {2350, 10, .4}}};
-    const int t = int(v[k * E_COUNT + E_BODY] + .5f); const double g = cl(s[k * E_COUNT + E_BAMT] + bm, 0, 1); if (!t || g <= 0) return;
+    const int t = int(v[elp(k) + E_BODY] + .5f); const double g = cl(s[elp(k) + E_BAMT] + bm, 0, 1); if (!t || g <= 0) return;
     const float* x = bus[k]; Body& b = body[k];
     if (t == 3) { for (Fdn& c : b.c) for (int i = 0; i < n; i++) { const double y = c.b[c.i]; c.l += .45 * (y - c.l); c.b[c.i] = float(x[i] * .05 + c.l * .988 + 1e-18); if (++c.i == int(c.b.size())) c.i = 0; const float o = float(y * g * 1.2); bus[NEL][i] += o; bus[NEL + 1][i] += o; } return; }
     for (int m = 0; m < 5; m++) {
@@ -199,8 +199,8 @@ class Engine {
     bm = 0; for (int i = 0; i <= NCTL; i++) for (int q = 0; q < 2; q++) if (int(v[P_R + i * 4 + q * 2] + .5f) == D_BAMT) bm += bip(i) * s[P_R + i * 4 + q * 2 + 1];
     for (int e = 0; e < els; e++) bodies(e, n);
     std::memcpy(L, bus[NEL], n * sizeof(float)); std::memcpy(R, bus[NEL + 1], n * sizeof(float)); fx(L, R, n);
-    const double f1 = 1 - std::exp(-TAU * 160 / sr), f2 = 1 - std::exp(-TAU * 900 / sr), f3 = 1 - std::exp(-TAU * 4500 / sr), g1 = std::pow(10., s[P_EQ1] / 20), g2 = std::pow(10., s[P_EQ2] / 20), g3 = std::pow(10., s[P_EQ3] / 20), g4 = std::pow(10., s[P_EQ4] / 20), vol = s[P_VOL] * s[P_VOL] * 2.2;
-    for (int c = 0; c < 2; c++) { float* o = c ? R : L; double* z = eqz + c * 3; for (int i = 0; i < n; i++) { const double x = o[i]; z[0] += f1 * (x - z[0]); z[1] += f2 * (x - z[1]); z[2] += f3 * (x - z[2]); o[i] = float(std::tanh((z[0] * g1 + (z[1] - z[0]) * g2 + (z[2] - z[1]) * g3 + (x - z[2]) * g4) * vol)); } }
+    const double f0 = TAU * 5 / sr, f1 = 1 - std::exp(-TAU * 160 / sr), f2 = 1 - std::exp(-TAU * 900 / sr), f3 = 1 - std::exp(-TAU * 4500 / sr), g1 = std::pow(10., s[P_EQ1] / 20), g2 = std::pow(10., s[P_EQ2] / 20), g3 = std::pow(10., s[P_EQ3] / 20), g4 = std::pow(10., s[P_EQ4] / 20), vol = s[P_VOL] * s[P_VOL] * 2.2;
+    for (int c = 0; c < 2; c++) { float* o = c ? R : L; double* z = eqz + c * 3; for (int i = 0; i < n; i++) { dc[c] += f0 * (o[i] - dc[c]); const double x = o[i] - dc[c]; z[0] += f1 * (x - z[0]); z[1] += f2 * (x - z[1]); z[2] += f3 * (x - z[2]); o[i] = float(std::tanh((z[0] * g1 + (z[1] - z[0]) * g2 + (z[2] - z[1]) * g3 + (x - z[2]) * g4) * vol)); } }
   }
   void start(Voice& c, int n, double vel) {
     if (c.on) { c.cl += c.ll; c.cr += c.lr; }
@@ -219,7 +219,7 @@ public:
     dt = .3 * sr; panic(); std::fill(dl.begin(), dl.end(), 0.f); std::fill(dr.begin(), dr.end(), 0.f);
   }
   void snap() { std::memcpy(s, v, sizeof s); for (int i = 0; i < NCTL; i++) cs[i] = sceneValue(i); setEls(); }
-  int maxVoices() const { static const int q[4] = {16, 8, 5, 4}; return q[els - 1]; }
+  int maxVoices() const { static const int q[4] = {16, 8, 5, 4}; return v[P_POLY] > .5f ? 16 : q[std::min(els, 4) - 1]; }
   void noteOn(int n, double vel) {
     setEls(); vel = cl(vel, .02, 1); const int mono = int(v[P_MONO] + .5f);
     if (mono) {

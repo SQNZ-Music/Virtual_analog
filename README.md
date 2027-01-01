@@ -4,7 +4,7 @@ Physical-Modeling-Synthesizer als VST3 für Windows und Mac. Ein Impuls, eine We
 
 ![Spielansicht](docs/spielen.png)
 
-[Hörprobe (MP3)](docs/hoerprobe.mp3) · [Ansicht „Klang“](docs/klang.png) · [Ansicht „Modulation“](docs/modulation.png)
+[Hörprobe (MP3)](docs/hoerprobe.mp3) · [Klangbrowser](docs/browser.png) · [Ansicht „Klang“](docs/klang.png) · [Ansicht „Modulation“](docs/modulation.png)
 
 ## Mac
 
@@ -25,7 +25,9 @@ Selbst bauen geht unter Linux oder WSL mit `./bauen_windows.sh`.
 - **Scenes:** überblenden stufenlos zwischen drei Stellungen aller Controller. Ein bewegter Regler wird in der nächstliegenden Scene gespeichert.
 - **Lichtkugel:** steuert zwei Ziele zugleich.
 - **Regler:** Umschalt = fein, Doppelklick = Wert des Klangs, Mausrad geht auch.
-- **Stimmen:** 16, 8, 5 oder 4, je nach Zahl der Elemente.
+- **Klänge:** 431 Werksklänge in 13 Kategorien. Ein Klick auf den Klangnamen öffnet den Browser.
+- **Elemente:** bis zu acht je Klang.
+- **Stimmen:** „Original“ teilt wie das Vorbild 16, 8, 5 oder 4 Stimmen auf (ab vier Elementen immer 4). „16 Stimmen“ hebt das auf und braucht mehr Rechenleistung.
 
 | MIDI | Funktion |
 |---|---|

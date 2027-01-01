@@ -14,14 +14,14 @@ static Color rgb(uint32_t c, float a = 1) { return Color(int(c >> 16 & 255), int
 static uint32_t mixc(uint32_t a, uint32_t b, float t) { uint32_t r = 0; for (int s = 0; s <= 16; s += 8) r |= uint32_t((a >> s & 255) * (1 - t) + (b >> s & 255) * t) << s; return r; }
 static const uint32_t TXT = 0xeeedff, DIM = 0xa4a2c4, BG0 = 0x0e0d18, BG1 = 0x06060b, GLASS0 = 0x1b1a2b, GLASS1 = 0x12111d, WELL = 0x08080f;
 static const uint32_t SCN[3] = {0x3fb6ff, 0x9d7bff, 0xff5a96};      // scene colours, blended while morphing
-static const uint32_t ELC[NEL] = {0x54f0dc, 0x9d7bff, 0xff7a6b, 0xd6f95a};
+static const uint32_t ELC[NEL] = {0x54f0dc, 0x9d7bff, 0xff7a6b, 0xd6f95a, 0x4da3ff, 0xffb84d, 0xff6bd0, 0x6dff9a};
 
 class SaitenwerkUI : public UI {
   enum Kind { KNOB, MENU, FADER, PAD, SCENE, BAR, BTN, KEYS, STRUM };
   struct Hit { Kind k; float x, y, w, h; int p; std::function<void()> f; };
   struct Menu { bool on = false; float x, y, w, rowh; int rows, cols; std::vector<std::string> items; int sel; std::function<void(int)> pick; } menu;
-  float v[P_COUNT]; std::vector<Hit> hits; Hit drag; bool dragging = false; float dx0 = 0, dy0 = 0, dv = 0, mx = 0, my = 0; int page = 0, el = 0, cur = 0, note = -1, lastString = -1, oct = 0, hover = -1; double lastClick = 0; float lcx = 0, lcy = 0;
-  float ref = .05f, lvl = 0, shp[240], hist[ROWS + 1][NEL * 2][PTS] = {}; double clock = 0; int frame = 0; uint32_t acc = SCN[1]; FontId reg, bold; Engine* eng = nullptr; bool dirtyName = true, edited = false; int idle = 0;
+  float v[P_COUNT]; std::vector<Hit> hits; Hit drag; bool dragging = false; float dx0 = 0, dy0 = 0, dv = 0, mx = 0, my = 0; int page = 0, last = 0, cat = 0, el = 0, cur = 0, note = -1, lastString = -1, oct = 0, hover = -1; double lastClick = 0; float lcx = 0, lcy = 0;
+  float ref = .05f, lvl = 0, shp[240], hist[ROWS + 1][NEL * 2][PTS] = {}; double clock = 0; int frame = 0; uint32_t acc = SCN[1]; FontId reg, bold; Engine* eng = nullptr; bool dirtyName = true, edited = false; int idle = 0; uint32_t rng = 7;
   Engine* engine() { if (!eng) if (auto* p = static_cast<SaitenwerkPlugin*>(getPluginInstancePointer())) eng = &p->e; return eng; }
 
   void set(int p, float x) { const ParamDef& d = params()[p]; x = std::max(d.min, std::min(d.max, x)); if (d.fmt == LIST) x = std::floor(x + .5f); if (x == v[p]) return; v[p] = x; setParameterValue(uint32_t(p), x); dirtyName = true; }
@@ -80,9 +80,9 @@ class SaitenwerkUI : public UI {
     for (int i = 0; i < 5; i++) { const float h = 7 + 9 * std::fabs(std::sin(float(clock) * 1.6f + i * .9f)) * (.35f + lvl); beginPath(); moveTo(28 + i * 6, 29 - h); lineTo(28 + i * 6, 29 + h); lineCap(ROUND); glow(2.4f, acc); } txt(68, 30, "Saitenwerk", 25, rgb(TXT), ALIGN_LEFT, true);
     for (int i = 0; i < 3; i++) button(226 + i * 106, 12, 100, 34, PG[i], page == i, acc, [this, i] { page = i; });
     const int n = int(presets().size()); const float x = 560, w = 290; beginPath(); roundedRect(x + 1, 13, w - 2, 32, 16); fillColor(rgb(over(x, 12, w, 34) ? 0x232238 : WELL)); fill(); strokeWidth(1); strokeColor(rgb(acc, .6f)); stroke(); fit(x + w / 2, 30, std::string(presets()[cur].name) + (edited ? " *" : ""), 17, w - 84, rgb(0xffffff), ALIGN_CENTER);
-    hit(BTN, x, 12, w, 34, -1, [this] { std::vector<std::string> s; for (auto& p : presets()) s.push_back(p.name); open(385, TOP + 4, 210, 31, 3, s, cur, [this](int k) { load(k); }); });
-    for (int q = -1; q <= 1; q += 2) { const float cx = q < 0 ? x + 20 : x + w - 20; beginPath(); moveTo(cx - q * 3, 23); lineTo(cx + q * 3, 29); lineTo(cx - q * 3, 35); strokeWidth(2); strokeColor(rgb(over(cx - 20, 12, 40, 34) ? 0xffffff : DIM)); stroke(); hit(BTN, cx - 20, 12, 40, 34, -1, [this, n, q] { load((cur + n + q) % n); }); }
-    static const int mv[4] = {16, 8, 5, 4}; const int act = engine() ? eng->count() : 0, mxv = int(v[P_MONO] + .5f) ? 1 : mv[els() - 1]; for (int i = 0; i < mxv; i++) box(880 + i * 7, 17, 4, 11, 2, i < act ? rgb(acc) : rgb(0xffffff, .14f)); char b[40]; snprintf(b, 40, "%d / %d Stimmen", act, mxv); txt(880, 39, b, 13, rgb(DIM));
+    hit(BTN, x, 12, w, 34, -1, [this] { if (page == 3) page = last; else { last = page; page = 3; cat = presets()[cur].cat; } });
+    for (int q = -1; q <= 1; q += 2) { const float cx = q < 0 ? x + 20 : x + w - 20; beginPath(); moveTo(cx - q * 3, 23); lineTo(cx + q * 3, 29); lineTo(cx - q * 3, 35); strokeWidth(2); strokeColor(rgb(over(cx - 20, 12, 40, 34) ? 0xffffff : DIM)); stroke(); hit(BTN, cx - 20, 12, 40, 34, -1, [this, n, q] { load((cur + n + q) % n); cat = presets()[cur].cat; }); }
+    const int act = engine() ? eng->count() : 0, mxv = int(v[P_MONO] + .5f) ? 1 : engine() ? eng->maxVoices() : 16; for (int i = 0; i < mxv; i++) box(880 + i * 7, 17, 4, 11, 2, i < act ? rgb(acc) : rgb(0xffffff, .14f)); char b[40]; snprintf(b, 40, "%d / %d Stimmen", act, mxv); txt(880, 39, b, 13, rgb(DIM));
     txt(1010, 30, "Volume", 14, rgb(DIM)); const float vx = 1078, vw = 96, t = v[P_VOL]; box(vx, 27, vw, 4, 2, rgb(0xffffff, .13f)); beginPath(); moveTo(vx, 29); lineTo(vx + vw * t, 29); glow(3, acc); halo(vx + vw * t, 29, 15, acc, .6f); disc(vx + vw * t, 29, 6, rgb(0xffffff)); hit(BAR, vx - 6, 12, vw + 12, 34, P_VOL);
   }
   // One sample of all strings per picture; older ones drift into the distance
@@ -96,8 +96,8 @@ class SaitenwerkUI : public UI {
   void stage() {
     save(); scissor(0, TOP, 872, 340); const float ph = (frame % 4) / 4.f; lineJoin(ROUND); lineCap(ROUND); hit(STRUM, 0, TOP, 872, 340, -1);
     for (int r = ROWS; r >= 0; r--) { const float z = r ? std::min(1.f, (r - 1 + ph) / ROWS) : 0, p = 1 / (1 + 1.5f * z), y = ST + 18 + (SB - 86 - ST) * (p - .4f) / .6f, hw = 400 * p, amp = 84 * p, al = r ? .5f * (1 - z) * (1 - z) + .025f : 1;
-      for (int s = 0; s < els() * 2; s++) { const uint32_t c = s & 1 ? mixc(ELC[s / 2], acc, .85f) : ELC[s / 2]; const float x0 = SX - 20 - hw, dx = 2 * hw / (PTS - 1);
-        if (!(s & 1) && r < 7) { beginPath(); curve(hist[r][s], x0, dx, y, amp); for (int i = PTS - 1; i >= 0; i--) lineTo(x0 + dx * i, y - hist[r][s + 1][i] * amp); closePath(); fillPaint(linearGradient(x0, 0, x0 + 2 * hw, 0, rgb(ELC[s / 2], .2f * (1 - z * 2)), rgb(acc, .26f * (1 - z * 2)))); fill(); }
+      for (int s = 0; s < els() * 2; s++) { if (r && els() > 3 && ((s & 1) || r > 12)) continue; const uint32_t c = s & 1 ? mixc(ELC[s / 2], acc, .85f) : ELC[s / 2]; const float x0 = SX - 20 - hw, dx = 2 * hw / (PTS - 1);
+        if (!(s & 1) && r < (els() > 3 ? 2 : 7)) { beginPath(); curve(hist[r][s], x0, dx, y, amp); for (int i = PTS - 1; i >= 0; i--) lineTo(x0 + dx * i, y - hist[r][s + 1][i] * amp); closePath(); fillPaint(linearGradient(x0, 0, x0 + 2 * hw, 0, rgb(ELC[s / 2], .2f * (1 - z * 2)), rgb(acc, .26f * (1 - z * 2)))); fill(); }
         beginPath(); curve(hist[r][s], x0, dx, y, amp);
         if (r) { strokeWidth(1.5f * p + .3f); strokeColor(rgb(c, al)); stroke(); } else glow(s & 1 ? 1.8f : 2.6f, c); } 
       if (!r) for (int q = -1; q <= 1; q += 2) { halo(SX - 20 + q * hw, y, 16, acc, .7f); disc(SX - 20 + q * hw, y, 3.5f, rgb(0xffffff)); } }
@@ -125,13 +125,23 @@ class SaitenwerkUI : public UI {
     panel(920, y, 260, h); static const int Q[6] = {P_ATK, P_REL, P_PORTA, P_CUT, P_FXMIX, P_FXTIME}; for (int i = 0; i < 6; i++) knob(968 + i % 3 * 82, y + 16 + i / 3 * 114, 80, Q[i], acc);
   }
   void soundPage() {
-    for (int k = 0; k < NEL; k++) { const bool on = k < els(); button(20 + k * 128, TOP + 11, 120, 34, on ? "Element " + std::to_string(k + 1) : "+ Element " + std::to_string(k + 1), on && el == k, ELC[k], [this, k] { if (k >= els()) poke(P_ELS, float(k)); el = k; }); }
-    if (els() > 1) button(540, TOP + 11, 180, 34, "Letztes Element aus", false, acc, [this] { poke(P_ELS, v[P_ELS] - 1); el = std::min(el, els() - 1); });
-    button(W - 200, TOP + 11, 180, 34, "Auf alle kopieren", false, acc, [this] { for (int k = 0; k < els(); k++) if (k != el) for (int i = 0; i < E_COUNT; i++) poke(k * E_COUNT + i, v[el * E_COUNT + i]); });
+    for (int k = 0; k < NEL; k++) { const bool on = k < els(); button(20 + k * 100, TOP + 11, 94, 34, on ? "Element " + std::to_string(k + 1) : "+ " + std::to_string(k + 1), on && el == k, ELC[k], [this, k] { if (k >= els()) poke(P_ELS, float(k)); el = k; }); }
+    if (els() > 1) button(836, TOP + 11, 168, 34, "Letztes Element aus", false, acc, [this] { poke(P_ELS, v[P_ELS] - 1); el = std::min(el, els() - 1); });
+    button(W - 180, TOP + 11, 160, 34, "Auf alle kopieren", false, acc, [this] { for (int k = 0; k < els(); k++) if (k != el) for (int i = 0; i < E_COUNT; i++) poke(elp(k) + i, v[elp(el) + i]); });
     static const int A[5] = {E_DRV, E_MODE, E_RATE, E_HARD, E_NOISE}, B[5] = {E_DRIVE, E_BODY, E_BAMT, E_WIDTH, E_LEVEL}, C[5] = {E_TUNE, E_SPLIT, E_MIXB, E_CROSS, E_POS}, D[4] = {E_DECAY, E_DAMP, E_STIFF, E_FB};
-    static const int F[4] = {P_CUT, P_RES, P_SHAPE, P_KEY}, G[4] = {P_ATK, P_DEC, P_SUS, P_REL}, S[3] = {P_PORTA, P_MONO, P_VEL}, L[3] = {P_LFO, P_LDEL, P_VIB}, X[4] = {P_FX, P_FXMIX, P_FXTIME, P_FXDEP}, Q[4] = {P_EQ1, P_EQ2, P_EQ3, P_EQ4};
-    const int o = el * E_COUNT; const uint32_t c = ELC[el]; const float y = TOP + 54, s = 137; group(20, y, 575, "Anregung", A, o, c); group(605, y, 575, "Ausgang", B, o, c); group(20, y + s, 575, "Saiten", C, o, c); group(605, y + s, 575, "Schwingung", D, o, c);
-    group(20, y + 2 * s, 400, "Filter", F, 0, acc); group(430, y + 2 * s, 400, "Hüllkurve", G, 0, acc); group(840, y + 2 * s, 340, "Spiel", S, 0, acc); group(20, y + 3 * s, 300, "LFO", L, 0, acc); group(330, y + 3 * s, 440, "Raum", X, 0, acc); group(780, y + 3 * s, 400, "Equalizer", Q, 0, acc);
+    static const int F[4] = {P_CUT, P_RES, P_SHAPE, P_KEY}, G[4] = {P_ATK, P_DEC, P_SUS, P_REL}, S[4] = {P_PORTA, P_MONO, P_POLY, P_VEL}, L[3] = {P_LFO, P_LDEL, P_VIB}, X[4] = {P_FX, P_FXMIX, P_FXTIME, P_FXDEP}, Q[4] = {P_EQ1, P_EQ2, P_EQ3, P_EQ4};
+    const int o = elp(el); const uint32_t c = ELC[el]; const float y = TOP + 54, s = 137; group(20, y, 575, "Anregung", A, o, c); group(605, y, 575, "Ausgang", B, o, c); group(20, y + s, 575, "Saiten", C, o, c); group(605, y + s, 575, "Schwingung", D, o, c);
+    group(20, y + 2 * s, 362, "Filter", F, 0, acc); group(392, y + 2 * s, 362, "Hüllkurve", G, 0, acc); group(764, y + 2 * s, 416, "Spiel", S, 0, acc); group(20, y + 3 * s, 300, "LFO", L, 0, acc); group(330, y + 3 * s, 440, "Raum", X, 0, acc); group(780, y + 3 * s, 400, "Equalizer", Q, 0, acc);
+  }
+  void browser() {
+    int cnt[NCAT] = {}; for (auto& p : presets()) cnt[p.cat]++; panel(20, TOP + 10, 286, 586);
+    for (int c = 0; c < NCAT; c++) { const float y = TOP + 20 + c * 43.5f; const bool on = c == cat, hv = over(28, y, 270, 40); if (on || hv) { beginPath(); roundedRect(29, y + 1, 268, 38, 10); fillColor(on ? rgb(acc, .24f) : rgb(0xffffff, .07f)); fill(); if (on) glow(1.2f, acc); }
+      txt(44, y + 21, CATS[c], 16, rgb(on ? 0xffffff : TXT), ALIGN_LEFT, on); txt(284, y + 21, std::to_string(cnt[c]), 14, rgb(DIM), ALIGN_RIGHT); hit(BTN, 28, y, 270, 42, -1, [this, c] { cat = c; }); }
+    panel(316, TOP + 10, 864, 586); txt(336, TOP + 36, CATS[cat], 24, rgb(0xffffff), ALIGN_LEFT, true);
+    button(1040, TOP + 20, 124, 32, "Zufall", false, acc, [this] { rng = rng * 1664525u + 1013904223u + uint32_t(frame); load(int((rng >> 8) % presets().size())); cat = presets()[cur].cat; });
+    int i = 0; for (int p = 0; p < int(presets().size()); p++) { if (presets()[p].cat != cat) continue; const float x = 328 + i / 12 * 211.f, y = TOP + 66 + i % 12 * 38.5f; i++; const bool on = p == cur, hv = over(x, y, 205, 36);
+      beginPath(); roundedRect(x + 1, y + 1, 203, 34, 9); fillColor(on ? rgb(acc, .3f) : rgb(0xffffff, hv ? .12f : .04f)); fill(); if (on) glow(1.3f, acc); fit(x + 14, y + 19, presets()[p].name, 15.5f, 180, rgb(on || hv ? 0xffffff : TXT, on || hv ? 1 : .92f), ALIGN_LEFT); hit(BTN, x, y, 205, 38, -1, [this, p] { load(p); }); }
+    line(332, TOP + 536, 1164, TOP + 536, 1, rgb(0xffffff, .1f)); txt(336, TOP + 560, presets()[cur].name, 17, rgb(0xffffff), ALIGN_LEFT, true); fit(336, TOP + 582, presets()[cur].hint, 15, 820, rgb(DIM), ALIGN_LEFT);
   }
   void modPage() {
     for (int s = 0; s < NSRC; s++) { const float w = 380, h = 143, x = 20 + s / 4 * 390.f, y = TOP + 9 + s % 4 * 149.5f; panel(x, y, w, h, SRC_NAMES[s]);
@@ -155,7 +165,7 @@ class SaitenwerkUI : public UI {
   }
   void drawAll() {
     hits.clear(); checkName(); capture(); const float t = v[P_SCENE] * 2; acc = t < 1 ? mixc(SCN[0], SCN[1], t) : mixc(SCN[1], SCN[2], t - 1);
-    back(); if (page == 0) { stage(); playBand(); } else if (page == 1) soundPage(); else modPage(); keyboard(); top(); drawMenu();
+    back(); if (page == 0) { stage(); playBand(); } else if (page == 1) soundPage(); else if (page == 2) modPage(); else browser(); keyboard(); top(); drawMenu();
   }
 
   // ---- input

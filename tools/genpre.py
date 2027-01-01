@@ -40,19 +40,43 @@ P('Sternenstaub','Zufälliges Funkeln, Halteton spielen.',[dict(drv=6,mode=1,rat
 P('Aquamarimba','Nasse Holzstäbe.',[dict(drv=4,hard=.8,pos=.48,decay=.28,damp=.38,stiff=.5,split=12,mixb=.3,cross=.2,body=1,bamt=.6,level=1)],dict(rel=.4,fx=9,fxmix=.6,fxtime=.5)),
 P('Vox-Pad','Vokale Fläche mit vier Elementen, 4 Stimmen.',[dict(drv=13,mode=2,noise=.08,hard=.6,decay=.4,damp=.2,split=.1,mixb=1,width=1,body=0,level=.4),dict(drv=13,mode=2,noise=.05,hard=.5,decay=.4,damp=.25,tune=12,split=-.12,mixb=1,width=1,body=0,level=.25),dict(drv=7,mode=2,noise=.3,hard=.5,decay=.8,damp=.2,split=.07,mixb=1,width=1,body=0,level=.3),dict(drv=8,mode=2,hard=.25,decay=.5,damp=.4,tune=-12,split=.06,mixb=1,width=1,body=0,level=.3)],dict(atk=.4,rel=.6,fx=7,fxmix=.6)),
 ]
-E0=dict(zip([x for x in "drv mode rate hard noise level tune split mixb cross pos width decay damp stiff fb drive body bamt".split()],range(19)))
-out=[];notes=(40,52,59,64)
-for name,hint,els,gl,ct in L:
-    v=DEF.copy();v[idx('els')]=len(els)-1
+
+# ---- Kategorien der ersten 28 Klänge
+ALT={'Nylon solo':0,'Wasserglocke':3,'Porta im All':6,'Rauschkönig':12,'Nebelanschlag':6,'Tränenpad':6,'Saitenorgel':1,'Großes langsames Pad':6,'Tiefsee':6,'Endzeit':12,'Oktavblech':8,'Pseudosynth':9,'Orientglocke':3,'Talkdrum':5,'Flügel':1,'E-Piano':1,'Harfenglocke':0,'Stahlsaiten':0,'Feedback-Lead':9,'Koto-Ensemble':0,'Sitar-Nebel':0,'Holzfamilie':8,'Dampforgel':1,'Zupfbass':2,'Funkbass':2,'Sternenstaub':11,'Aquamarimba':4,'Vox-Pad':10}
+L=[(ALT[x[0]],)+x+([],) for x in L]
+# ---- klaenge.txt: Name | Rezept+Rezept:Pegel | Werte. "2.hard.5" meint Element 2, "lfo_cut.2" eine Modulation
+import re,copy
+from rezepte import R as REZ,CT as FAM
+EK="drv mode rate hard noise level tune split mixb cross pos width decay damp stiff fb drive body bamt".split()
+GK="cut res shape key atk dec sus rel porta mono vel lfo ldel vib fx fxmix fxtime fxdep poly".split();EQ=dict(eqa='eq1',eqb='eq2',eqc='eq3',eqd='eq4')
+cat=-1
+for z in open('tools/klaenge.txt',encoding='utf8'):
+    z=z.strip()
+    if not z:continue
+    if z[0]=='#':cat+=1;continue
+    name,rz,tw=z.split('|');els=[];gl=None;gr=[]
+    for k,t in enumerate(rz.split('+')):
+        r,_,f=t.partition(':');h,es,g0,fam=REZ[r];gr.append((len(es),float(f or 1)))
+        for x in es:x=dict(x);els.append(x)
+        if not k:hint,gl,ct=h,dict(g0),dict(FAM[fam])
+    for t in tw.split():
+        m=re.fullmatch(r'(?:(\d)\.)?(?:(mod1|mod2|ballx|foot|at|vel|key|lfo)_)?([a-z]+)(-?\d*\.?\d+)',t);assert m,(name,t);n,src,k,x=m.groups();x=float(x)
+        if src:ct['lfo_' if src=='lfo' else src]=((0,0,.6) if src in('mod1','ballx','foot') else (.3,.5,.8) if src=='mod2' else ())+(k,x);assert k in DN,t
+        elif k in EQ:gl[EQ[k]]=x
+        elif k in GK:gl[k]=x
+        elif int(n or 1)>len(els):print('Element fehlt:',name,t)
+        else:assert k in EK,(name,t);els[int(n or 1)-1][k]=x
+    assert len(els)<=8,name
+    L.append((cat,name,hint+('' if len(els)<2 else ' %d Elemente.'%len(els)),els,gl,{**BASE,**ct},gr if len(gr)>1 else []))
+NOTEN={2:[(28,),(35,),(40,47)],5:[(48,),(52,),(60,)],9:[(57,),(64,),(69,)]}
+def build(a):
+    cat,name,hint,els,gl,ct,gr=a;v=DEF.copy();v[idx('els')]=len(els)-1;warn=[]
     for i,e in enumerate(els):
         for k,x in e.items():v[idx(f'e{i+1}_{k}')]=x
     for k,x in gl.items():v[idx(k)]=x
     def comp(d,x):
         if d in('-','pitch','det') or x==0:return
-        for i in([idx(d)] if d in GL else [idx(f'e{j+1}_{d}') for j in range(len(els))]):
-            n=v[i]-x
-            if n<-.02 or n>1.02:print('  Randwert',name,d,round(float(v[i]),2),'->',round(float(n),2))
-            v[i]=min(1,max(0,n))
+        for i in([idx(d)] if d in GL else [idx(f'e{j+1}_{d}') for j in range(len(els))]):v[i]=min(1,max(0,v[i]-x))
     for ci,c in enumerate(CN):
         if c not in ct:continue
         t=list(ct[c]);bi=ci in(1,2,3)
@@ -62,17 +86,60 @@ for name,hint,els,gl,ct in L:
             for s in range(3):v[idx(f's{s+1}_c{ci+1}')]=t[s]
             r=t[3:];mid=2*t[1]-1 if bi else t[1]
         else:r=t;mid=.7 if c=='vel' else 0
-        for k in range(len(r)//2):
-            v[idx(f'r{ci+1}_{k+1}d')]=DN.index(r[2*k]);v[idx(f'r{ci+1}_{k+1}a')]=r[2*k+1];comp(r[2*k],mid*r[2*k+1])
-    st=(len(els)>2)
-    ev=[(0,n,.85) for n in notes]+[(2.5,n,0) for n in notes]
-    v[idx('vol')]=.3
-    for _ in range(4):
-        o,_c=render(v,ev,3);r=max(1e-5,np.sqrt((o**2).reshape(2,-1,2205).mean((0,2))).max());v[idx('vol')]=min(1,max(.05,v[idx('vol')]*min(3,(.17/r))**.5))
-    res=[]
-    for sc in(0,.5,1):
-        w=v.copy();w[idx('scene')]=sc;o,_c=render(w,ev,3);f=abs(np.fft.rfft(o.mean(0)))**2;fr=np.fft.rfftfreq(o.shape[1],1/44100);res.append('pk%.2f rms%.3f c%5.0f'%(abs(o).max(),o.std(),(f*fr).sum()/f.sum()))
-    print('%-22s vol %.2f | '%(name,v[idx('vol')])+' | '.join(res))
-    d=np.where(abs(v-DEF)>1e-5)[0]
-    out.append('{"%s", "%s", {%s}},'%(name,hint,','.join('{%d,%sf}'%(i,('%.4f'%v[i])) for i in d)))
-open('src/factory.inc','w').write('// generated by genpre.py: {parameter index, value}\n'+'\n'.join(out)+'\n');open('src/matched.inc','w').write('')
+        for k in range(len(r)//2):v[idx(f'r{ci+1}_{k+1}d')]=DN.index(r[2*k]);v[idx(f'r{ci+1}_{k+1}a')]=r[2*k+1];comp(r[2*k],mid*r[2*k+1])
+    seq=NOTEN.get(cat,[(52,59,64),(57,),(69,72)]);T=1.6
+    ev=[x for j,ch in enumerate(seq) for n in ch for x in((j*T,n,.85),(j*T+T-.25,n,0))]
+    def loud(v,sc=.5):
+        w=v.copy();w[idx('scene')]=sc;o,_=render(w,ev,T*3+.6)
+        if not np.isfinite(o).all():return 0,9,o
+        q=(o**2)[:,:o.shape[1]//2205*2205].reshape(2,-1,2205).mean((0,2));return np.sqrt(np.sort(q)[-6:].mean()),abs(o).max(),o
+    tgt=.15;v[idx('vol')]=.3;LV=[idx(f'e{i+1}_level') for i in range(len(els))]
+    if gr:      # Schichten einzeln messen, Pegel auf das gewünschte Verhältnis bringen
+        q=0;G=[]
+        for n,f in gr:G.append((LV[q:q+n],f));q+=n
+        m=[]
+        for ids,f in G:
+            w=v.copy();w[[i for i in LV if i not in ids]]=0;w[idx('vol')]=.2;m.append(loud(w)[0])
+        for (ids,f),x in zip(G,m):v[ids]*=f/max(x,1e-4)
+        v[LV]/=v[LV].max()
+    elif loud(v)[0]<.05:v[LV]/=v[LV].max()
+    for _ in range(6):
+        r,pk,o=loud(v);v[idx('vol')]=min(1,max(.04,v[idx('vol')]*min(3,(min(tgt/max(r,1e-6),.8/max(pk,1e-6)))**.5)))
+    if loud(v)[0]<.09 and v[idx('vol')]>.9:
+        for k in range(1,5):v[idx(f'eq{k}')]=min(12,v[idx(f'eq{k}')]+8)
+    r=loud(v)[0];qs={}
+    for _ in range(9):
+        ok=True
+        for s,x in((1,0),(3,1)):
+            q=loud(v,x)[0]/max(r,1e-6)
+            qs[s]=q
+            if not .3<q<1.7:
+                ok=False
+                for c in range(8):i=idx(f's{s}_c{c+1}');m=v[idx(f's2_c{c+1}')];v[i]=m+(v[i]-m)*.65
+        if ok:break
+    r,pk,o=loud(v)
+    if r<.05:warn.append('leise %.3f'%r)
+    if pk>.97:warn.append('Spitze %.2f'%pk)
+    if not ok:warn.append('Scenes %s'%{k:round(float(x),2) for k,x in qs.items()})
+    if abs(o.mean())>.01:warn.append('DC')
+    P=[];
+    for j in range(3):
+        for a0,b0 in((0,.12),(.2,.7),(.9,1.3)):
+            x=o[:,int((j*T+a0)*44100):int((j*T+b0)*44100)].mean(0);F=abs(np.fft.rfft(x*np.hanning(len(x)),65536))**2;f=np.fft.rfftfreq(65536,1/44100);ed=np.geomspace(40,14000,25);c=np.add.reduceat(F,np.searchsorted(f,ed))[:-1];P.append(10*np.log10(c+1e-3))
+    P=np.array(P);P=np.maximum(P,P.max()-60)-P.max()
+    return v,warn,P,r,pk
+if __name__=='__main__':
+    from multiprocessing import Pool
+    names=[x[1] for x in L];assert len(set(names))==len(names),[n for n in names if names.count(n)>1]
+    L.sort(key=lambda x:x[0])
+    with Pool() as p:res=p.map(build,L,4)
+    out=[]
+    for a,(v,w,P,r,pk) in zip(L,res):
+        if w:print('%-28s'%a[1],', '.join(w))
+        out.append('{%d, "%s", "%s", {%s}},'%(a[0],a[1],a[2],','.join('{%d,%sf}'%(i,'%.4f'%v[i]) for i in np.where(abs(v-DEF)>1e-5)[0])))
+    for i in range(len(L)):
+        for j in range(i):
+            d=np.sqrt(((res[i][2]-res[j][2])**2).mean())
+            if d<2.2:print('ähnlich %.1f dB: %s / %s'%(d,L[j][1],L[i][1]))
+    open('src/factory.inc','w').write('// generated by tools/genpre.py: category, name, hint, {parameter index, value}\n'+'\n'.join(out)+'\n')
+    from collections import Counter;print(len(out),'Klänge',dict(sorted(Counter(x[0] for x in L).items())))

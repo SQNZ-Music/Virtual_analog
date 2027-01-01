@@ -1,0 +1,416 @@
+# Gitarren und Gezupftes
+Konzertgitarre|nyl|
+Flamenco|nyl|drv0 pos.1 hard.85 decay.42 damp.2 bamt.65
+Nylon warm|nyl|pos.6 damp.42 hard.5 fxmix.25
+Requinto|nyl|tune5 pos.22 damp.24 bamt.6
+Baritongitarre|stl|tune-5 pos.25 damp.2 decay.74
+Westerngitarre|stl|
+Zwölfsaitige|stl|split12 mixb.55 width.8 fx6 fxmix.35
+Nashville hoch|stl|tune12 split-12 mixb.35 pos.12 damp.1
+Resonatorgitarre|stl|body2 bamt.9 pos.08 stiff.16 drive.18
+Slidegitarre|stl|porta.35 mono2 decay.8 fx2 fxmix.3
+Dulcimer|stl|drv3 pos.14 split12.03 mixb.7 decay.6 body2
+Hackbrett|stl|drv3 hard.95 pos.08 split.12 mixb1 decay.68 body2 bamt.6 fx2
+Cleane Strat|egt|pos.12 hard.8 damp.16 fx6 fxmix.35
+Jazzgitarre|egt|pos.55 hard.45 damp.45 fx2 fxmix.15
+Crunchgitarre|egt|drive.4 pos.15 fx2 fxmix.2 damp.3
+Abgestopft|egt|decay.16 damp.5 pos.15 fx11 fxmix.25
+Surfgitarre|egt|pos.1 damp.12 fx3 fxmix.5 fxtime.5 fxdep.8
+Tremologitarre|egt|fx15 fxmix.9 fxtime.72 fxdep0 damp.2
+Harfe|har|
+Keltische Harfe|har|drv0 pos.2 damp.14 decay.62
+Harfe im Dom|har|fxmix.55 fxtime.85 decay.78
+Dunkle Harfe|har|tune-12 damp.35 stiff.1 bamt.5
+Kristallharfe|har|drv6 stiff.2 split12 mixb.4 damp.07 level1
+Koto|kot|
+Guzheng|kot|decay.7 split.1 pos.16 fx1
+Shamisen|kot|body2 bamt.9 decay.32 pos.06 noise.25
+Pipa|kot|tune12 decay.4 hard.95 damp.12 split.03
+Banjo|kot|body2 bamt.8 decay.34 damp.08 pos.13 stiff.04
+Ukulele|nyl|tune12 decay.34 bamt.7 damp.35 pos.42
+Mandoline|stl|tune12 split.11 mixb1 decay.42 pos.14
+Laute|nyl|split-12 mixb.3 pos.18 damp.22 decay.48
+Oud|nyl|drv0 tune-5 pos.14 split.09 mixb.9 damp.33 decay.4
+Saz|stl|split.14 mixb1 pos.07 stiff.14 decay.52
+Sitar|sit|
+Tambura|sit|split-12 mixb.9 decay.88 pos.04 hard.7
+Sarod|sit|body2 bamt.7 stiff.15 decay.6 porta.2
+Veena|sit|tune-5 stiff.18 decay.82 damp.14 bamt.5
+Psalter|cem|drv1 split.08 mixb1 decay.74 fx1 fxmix.35
+Zither mit Borduner|stl+drk:.18|decay.72 split.06
+Zwei Gitarren|nyl+stl:.6|
+Harfe und Glas|har+gls:.3|
+# Tasten und Orgeln
+Konzertflügel|pno|decay.84 bamt.6 hard.82 pos.18 fx1 fxmix.32 fxtime.6
+Studiopiano|pno|hard.85 pos.1 damp.15 fx2 fxmix.15
+Filzpiano|pno|hard.25 damp.45 2.level.05 noise.12 fx2 fxmix.25
+Honky-Tonk|pno|split.2 2.split-.22 2.level.5 cross.05 fx2
+Kneipenklavier|pno|split.13 bamt.8 decay.5 damp.28 stiff.3
+Flügel mit Fläche|pno+ana:.35|
+Nachtklavier|pno+drk:.25|hard.4 damp.35 fxmix.4
+Präpariertes Klavier|pno|stiff.7 split-5.5 cross.5 decay.4 noise.3
+Spielzeugklavier|cel|tune12 decay.35 stiff.5 bamt.7
+E-Piano weich|ep|hard.3 2.level.08
+E-Piano hart|ep|hard.8 2.level.4 drive.2
+E-Piano Koffer|ep|drv2 damp.3 stiff.12 fx15 fxmix.6
+E-Piano Chorus|ep|fx7 fxmix.9 damp.2 hard.7 2.decay.55 2.level.5 2.tune12
+E-Piano Phaser|ep|fx9 fxmix.7 fxtime.35 drive.1
+Zungenpiano|ep|drv9 damp.5 pos1 2.level.1 drive.25 decay.45
+Digitales Piano|ep|drv12 damp.35 2.drv6 2.level.35 fx6 fxmix.5
+Glockenpiano|ep+gls:.35|
+Clavinet|cla|
+Clavi Wah|cla|cut.55 res.65 key.7 fx9 fxmix.3
+Clavi gedämpft|cla|decay.2 damp.35 pos.15
+Clavi verzerrt|cla|drive.45 fx2 fxmix.2
+Cembalo|cem|
+Cembalo Lautenzug|cem|decay.3 damp.25 mixb.15
+Cembalo voll|cem+cem:.6|2.tune-12 2.pos.15
+Spinett|cem|split.05 pos.14 decay.45 bamt.6
+Virginal|cem|split.02 mixb.3 pos.45 damp.16 drv1 hard1
+Zugorgel|org|
+Orgel Perkussion|org+mar:.5|2.tune12 2.bamt.1
+Orgel jazzig|org|split-12 mixb.7 hard.35 fxtime.3
+Orgel schreiend|org|hard1 drive.35 split19 mixb.6 fxtime.8
+Theaterorgel|org|drv10 split12 mixb.7 vib.5 lfo.78 fx1 fxmix.35
+Combo-Orgel|org|drv9 split12 mixb.6 damp.08 vib.3 lfo.77 fx6
+Kirchenorgel|pip|
+Orgelplenum|pip+pip:.5|3.tune12 4.tune19 hard.9
+Gedackt|pip|2.level0 split.02 mixb.2 noise.2 pos1
+Zungenregister|pip|drv9 hard.9 pos.3 2.drv8 2.tune0
+Positiv|pip|fx2 fxmix.25 noise.18 tune12 2.level.1
+Harmonium|org|drv9 split.09 mixb.9 hard.4 body1 bamt.3 atk.2 fx2 fxmix.2
+Akkordeon|org|drv8 split.16 mixb1 hard.6 body1 bamt.3 atk.1 fx2 fxmix.2
+Melodika|ree|drv12 pos.3 hard.7 split.01 fx2 atk.06 vib0
+Mundharmonika|ree|drv8 pos.15 hard.7 vib.4 cut.75
+Saitenklavier groß|pno+stl:.4+ens:.2|
+# Bässe
+Kontrabass|ub|pos.45 damp.48 bamt.8 body2 decay.5
+Jazzbass gezupft|ub|noise.15 pos.16 decay.5 damp.3
+Kontrabass im Raum|ub|fx2 fxmix.3 bamt.7 decay.7
+E-Bass Finger|eb|drv1 hard.7
+E-Bass Plektrum|eb|hard.85 pos.1 damp.18
+E-Bass bundlos|eb|drv1 damp.4 pos.3 porta.18 mono2 decay.75 vib.15 fx6 fxmix.2
+Slapbass|eb|drv3 hard1 pos.07 damp.08 stiff.08 decay.55
+Picollobass|eb|tune0 pos.12 damp.2 fx6 fxmix.3
+Gedämpfter Bass|eb|decay.15 damp.5 drv1
+Röhrenbass|eb|drive.4 damp.3 eqa3
+Fuzzbass|eb|drive.8 decay.8 cut.62
+Akustikbass|ub|drv0 hard.75 damp.22 pos.14 body2 bamt.6
+Sägebass|sb|
+Gummibass|sb|cut.38 res.65 dec.25 sus.1
+Acidbass|sb|cut.42 res.85 mono2 porta.12 split0 mixb0 dec.3 sus.2 drive.25
+Pulsbass|sb|drv9 cut.55
+Hohlbass|sb|drv9 pos1 split-12 mixb.4 cut.45
+Detunebass|sb|split.22 mixb1 width.6 cut.58 fx6 fxmix.25
+Growlbass|sb|drv12 drive.4 cut.48 res.5 lfo_cut.12 lfo.6
+Wobbelbass|sb|lfo_cut.3 lfo.62 res.6 sus1 cut.5
+Quintbass|sb|split7 mixb.7 cut.52
+Oktavbass|sb|split12 mixb.6 cut.55 sus.4
+Großer Synthbass|sb+sub:.8|cut.55 split.14
+Subbass|sub|
+Sinusbass mit Klick|sub+blk:.25|2.tune0
+Orgelbass|sub|drv11 split12 mixb.3 damp.2
+Pedalbass|sub+drk:.3|rel.3 atk.1
+Funkbass gezupft|rb|
+Resobass|rb|res.8 cut.45 decay.6
+Saitenbass zwei|rb|mono0 split.05 mixb.7 decay.65 res.2 cut.7
+Stahlbass|rb|stiff.35 drv5 decay.6 cut.75 res.15
+Clavibass|cla|tune-12 eqa3
+Pianobass|pno|tune-12 2.tune-12 eqa2
+FM-artiger Bass|sb|drv12 split0 mixb.2 dec.3 sus.25 cut.62 res.1
+Feedbackbass|rb|fb.25 drive.35 decay.7 res.25
+Glasbass|gls|tune-24 stiff.2 split12 damp.15 fxmix.15
+Holzbass|mar|tune-24 bamt.8 decay.35 stiff.2 fx0
+Bass und Fläche|sb+ana:.9|2.tune0
+Dröhnbass|sub|drv8 cut.4 split-.08 mixb1 drive.3 rel.3
+# Glocken und Metall
+Kirchenglocke|bel|tune-12 split-5.1 decay.95 cross.35 rel.8
+Handglocke|bel|tune12 stiff.4 decay.65
+Röhrenglocken|bel|drv3 stiff.5 split7.1 decay.85 damp.12
+Schiffsglocke|bel|stiff.85 split4.3 decay.7 drive.1 fx2
+Windspiel|bel+gls:.5|tune12 2.tune24 stiff.8 split8.6
+Glockenspiel|cel|tune24 drv5 stiff.45 decay.6 bamt0
+Celesta|cel|
+Spieluhr|cel|drv1 hard1 decay.45 stiff.2 split.08 fxmix.35
+Himmelsglocken|bel+air:.3|fxmix.6 fxtime.85
+Eisglocken|gls|stiff.75 split7.3 fx11 fxmix.4
+Glas angeschlagen|gls|
+Weinglas gerieben|gls|mode2 noise.05 hard.6 decay.95 atk.4 split.03 stiff.2
+Kristallregen|gls|mode1 rate.2 fx11 fxmix.5 tune12
+Tempelschale|bel|drv2 tune-12 stiff.3 split.15 mixb1 decay1 damp.15 rel.9
+Klangschale gerieben|bel|drv7 mode2 noise.03 decay1 split.1 stiff.25 atk.6 rel.85 damp.1
+Gong|gon|
+Gong klein|gon|tune5 decay.75 split4.4 stiff.9
+Tamtam|gon|drv7 noise.5 split-6.6 damp.05 tune-19
+Wassergong|gon|at_pitch-.6 fx8 fxmix.4 mod1_pitch-.4
+Gamelan|bel|drv3 split.25 mixb1 stiff.6 decay.6 damp.16 cross.1
+Bonang|bel|drv4 split.3 mixb1 stiff.45 decay.45 damp.3 body1 bamt.3
+Saron|bel|drv3 split12.2 stiff.5 decay.5 hard.95 damp.1 fx2
+Amboss|bel|stiff1 split5.7 cross.7 decay.5 drv3 hard1 tune12 fx2
+Triangel|bel|tune24 stiff.9 split8.3 decay.7 damp0
+Fahrradklingel|bel|mode1 rate.75 tune24 stiff.7 decay.55 fx0
+FM-Glocke|gls|drv12 mode0 stiff.35 split19 damp.15
+Glockenpad|bel+ana:.45+gls:.3|
+Metallharfe|bel|drv0 pos.1 stiff.4 split.06 decay.7
+Dunkle Glocke|bel|tune-24 damp.3 stiff.55 decay.92 fx5
+Ringglocke|bel|fx13 fxmix.5 fxtime.6 stiff.4
+Tiefer Gong mit Chor|gon+vox:.25|
+# Stäbe und Mallets
+Marimba|mar|
+Marimba tief|mar|tune-12 decay.36 damp.5
+Marimba hart|mar|drv3 hard.95 damp.3
+Xylophon|mar|tune12 drv3 decay.14 damp.2 split19 mixb.4
+Balafon|mar|noise.5 split.2 mixb.8 decay.2 bamt.8
+Bambusrohre|mar|drv7 noise.3 pos.3 decay.18 split7.2 body1 bamt.8
+Holzstabspiel mit Echo|mar|fx11 fxmix.45 fxtime.3
+Vibraphon|vib|
+Vibraphon ohne Motor|vib|fx2 fxmix.25
+Vibraphon gestrichen|vib|drv8 mode2 noise.05 atk.5 level.5 decay.85 2.level0 fx1
+Metallophon|vib|drv3 hard.8 stiff.35 2.level.3 fx2
+Steel Drum|vib|stiff.3 split12.1 mixb.9 drv4 hard.8 cross.3 decay.45 2.level0 fx2
+Steel Drum tief|vib|tune-12 split12.1 mixb1 drv4 cross.35 decay.5 2.level0 fx2 stiff.4
+Kalimba|kal|
+Mbira|kal|noise.45 split.1 mixb.7 body3 bamt.3 decay.35
+Kalimba mit Glas|kal+gls:.25|
+Zungentrommel|kal|drv2 tune-12 damp.4 decay.6 split12 fx1
+Handpan|kal|drv2 tune-12 stiff.15 split7.02 mixb.5 decay.64 damp.3 cross.25 fx1 fxmix.35
+Lithophon|mar|stiff.85 drv3 decay.28 split8.4 damp.12 bamt.3
+Glasstabspiel|mar|drv6 stiff.5 decay.45 damp.1 bamt.15 hard1 fx1
+Plastikrohre|mar|drv7 hard.5 decay.3 stiff0 split.02 pos1 body0 fx2
+Mallet und Fläche|mar+air:.35|
+Mallet und Bass|mar+sub:.4|
+Gummimallets|mar|drv2 hard.25 stiff.2 decay.35
+Tropenmallets|kal+mar:.6|fx6 fxmix.4
+Gebrochene Spieldose|kal|split.45 mixb1 stiff.6 tune12 fx8 fxmix.3
+# Trommeln
+Tomtom|tom|tune-5 decay.38 damp.26 split3.4 stiff.2
+Basstrommel|tom|tune-24 decay.3 damp.5 split-.3 stiff.1 fx0
+Große Pauke|tom|tune-12 decay.5 split7 damp.35 stiff.15 fx1
+Pauke Wirbel|tom|mode1 rate.72 decay.5 split7 stiff.15 fx1
+Taiko|tom|tune-19 hard.7 noise.35 decay.34 fx1 fxmix.35
+Tabla|tom|tune0 stiff.15 split.1 decay.3 hard.7 bamt.5
+Tabla Bass|tom|tune-17 stiff.05 split.05 decay.35 at_pitch.9
+Conga|tom|tune0 hard.75 decay.2 split4.8 damp.3
+Bongo|tom|tune12 hard.9 decay.13 damp.2
+Djembe|tom|tune-5 drv3 noise.3 hard.85 decay.2
+Udu|tom|drv10 tune-7 stiff0 split.05 decay.22 body1 bamt.9 mod1_pitch.6
+Sprechtrommel|tom|tune-7 at_pitch1 split2.3 decay.24
+Rahmentrommel|tom|noise.25 decay.36 damp.25 stiff.5 split6.4
+Synthtom|tom|drv10 stiff0 split-.2 decay.35 at_pitch-.9 fx4
+Snare|snr|
+Snare hoch|snr|tune12 decay.1 2.decay.08
+Snare Hall|snr|fx3 fxmix.6 fxtime.7
+Marschtrommel|snr|mode1 rate.8 2.mode1 2.rate.8
+Claves|blk|stiff.3 split.1 decay.14 tune24 body0
+Holzblock|blk|
+Tempelblock|blk|tune0 stiff.4 split5.1 decay.14
+Kuhglocke|blk|drv9 stiff.3 split6.8 mixb1 decay.24 body0 tune0
+Guiro|blk|mode1 rate.9 noise.5 drv7
+Kastagnetten|blk|mode1 rate.65 tune12 decay.06
+Hi-Hat geschlossen|met|decay.05 tune24 rel.1
+Hi-Hat offen|met|tune24 decay.32
+Crashbecken|met|decay.72 tune12 width1 split-5.3 fx1
+Ridebecken|met|drv5 noise.3 decay.66 split-4.7 level1
+Shaker|met|drv7 mode1 rate.7 decay.02 tune24 stiff.6 rel.1
+Metallplatte|met|tune-12 drv3 noise.4 decay.62 split-6.1
+Blechdose|met|tune-5 drv3 noise.3 decay.22 body1 bamt.6 stiff.9
+Kettenrasseln|met|mode1 rate.45 tune12 decay.25 stiff.9 split4.1
+# Pads und Flächen
+Warme Fläche|ana|cut.55
+Breite Fläche|ana|split.18 cut.72 fxmix.8
+Helle Fläche|ana|cut.86 damp.12 noise.08
+Quintfläche|ana|split7.03 mixb.9
+Oktavfläche|ana|split12.05 mixb.9 cut.68
+Hohlpad|ana|drv9 pos1 cut.6
+Resonanzpad|ana|res.7 cut.5 lfo_cut.12 lfo.25
+Filterfahrt|ana|lfo_cut.28 lfo.1 res.5 cut.55
+Phaserpad|ana|fx9 fxmix.8 fxtime.2 cut.7
+Flangerpad|ana|fx8 fxmix.6 fxtime.2 drv9
+Supersäge|ana+ana:.9+ana:.6|2.split-.2 2.tune.05 3.tune12 cut.78
+Orchesterfläche|ens+air:.5+pip:.3|atk.45 rel.6
+Atemfläche|air|noise.5
+Silberfläche|air|stiff.25 damp.08 hard.8
+Seidenpad|air|damp.38 hard.3 fxmix.6
+Resonanzsaiten-Pad|air|body3 bamt.9 split7
+Nebel|air|stiff.45 split-5 damp.3 atk.6 fxtime.9
+Polarlicht|air+gls:.3|split12.05 damp.12 2.mode1 2.rate.1 fx11
+Glaspad|air|drv6 stiff.35 decay.95 split12 damp.05
+Morgenrot|air+ana:.5|split.1 2.tune-12
+Sternenfeld|dig+gls:.4|2.mode1 2.rate.05 2.tune12 fx1 fxmix.6
+Dunkle Wolke|drk|split-3 stiff.6 cut.72 decay.84 damp.3
+Schwarzes Wasser|drk|fx8 fxmix.5 split-7 cut.5
+Unterwelt|drk|tune-24 stiff.5 split-6.2 fx5 fxmix.7
+Tiefe Quinten|drk|split7 stiff0 cut.66
+Höhlenwind|drk|noise.9 decay.75 split5 fx4 fxmix.6
+Digitalpad|dig|
+Schillerpad|dig|split12.08 damp.1 fx6 fxmix.7
+Prismapad|dig|stiff.3 split7.05 fx11 fxmix.35
+Kühles Pad|dig|drv11 damp.3 split.14 cut.75
+Sinuspad|dig|drv10 split.06 damp.3 noise.03 fx1 fxmix.5
+Kirchenfenster|dig+pip:.5|fx1 fxmix.6 fxtime.85
+Bewegtes Pad|dig|lfo_pos.3 lfo.35 cut.78
+Pulspad|dig|drv9 lfo_level-.35 lfo.68 cut.7
+Zeitlupenpad|ana|atk.85 rel.9 split.13 fx5 fxmix.55
+Großes Panorama|ana+air:.7+drk:.4+dig:.4|
+Ozean|drk+air:.6|2.noise.9 lfo_level-.25 lfo.18
+Samtpad|ana|drv10 mixb1 split.1 noise.1 cut.8 fx7
+Vintage Strings Pad|ana|cut.7 eqa-3 fx7 fxmix.9 atk.3
+Leuchtpad|ana+vox:.5|cut.7
+Vier Himmel|air+air:.8+gls:.25+vox:.35|2.tune12 3.mode1 3.rate.08 fxmix.6
+Acht Saitenwelten|ana+air:.6+drk:.4+dig:.4+vox:.3+gls:.2+pip:.25|6.mode1 6.rate.06 fxmix.55
+# Streicher und Bögen
+Solovioline|str|tune12 pos.15 hard.65
+Bratsche|str|damp.28 tune5 bamt.5
+Cello|str|tune-12 damp.24 pos.2 bamt.6
+Kontrabass gestrichen|str|tune-24 damp.3 bamt.6 atk.3
+Gambe|str|split-.02 mixb.3 vib.08 pos.3 damp.32 fx2
+Streichergruppe|ens|
+Kammerstreicher|ens|split.06 2.level.25 width.7 fx2 fxmix.3
+Große Streicher|ens+ens:.6|3.tune12 4.tune-12 fxmix.45
+Tiefe Streicher|ens|tune-12 2.tune-12 cut.65
+Hohe Streicher|ens|tune12 2.tune12 cut.78 fxmix.45
+Streicher staccato|ens|atk.08 dec.3 sus0 rel.15
+Streicher tremolo|ens|lfo_level-.4 lfo.88 atk.2
+Pizzicato|nyl|drv1 decay.18 pos.3 damp.38 body2 bamt.5 fx1 fxmix.35
+Flageolett|str|drv10 noise.2 tune12 decay.7 damp.15 split12 mixb.3
+Sordino|str|damp.45 hard.3 cut.6 fxmix.4
+Erhu|str|tune5 pos.08 porta.25 mono2 vib.45 body2 bamt.7
+Drehleier|str|split-12 mixb.8 noise.25 vib0 pos.06 atk.06 body2
+Nyckelharpa|str|body3 bamt.7 vib.1 pos.12 split.03
+Glasbogen|str|drv7 noise.2 decay.94 damp.08 stiff.3 vib.05 level.8
+Kratzbogen|str|noise.7 hard.9 damp.1 stiff.2 drive.2
+Synthstreicher|ens|drv9 2.drv9 fx7 fxmix.8 bamt0
+Streichquartett|str+str:.6+str:.6|2.tune-12 3.tune12 2.pos.2 3.pos.14 width.9
+Metallstreicher|ens|stiff.4 2.stiff.3 damp.1 cut.85
+# Bläser und Rohre
+Querflöte|flu|
+Altflöte|flu|tune-5 noise.4 damp.35
+Piccolo|flu|tune12 noise.18 vib.4
+Panflöte|flu|noise.6 atk.06 pos1 vib.1 decay.7
+Shakuhachi|flu|noise.75 porta.2 vib.5 decay.75 drive.12
+Blockflöte|flu|vib.05 noise.15 drv11 hard.35
+Ocarina|flu|noise.12 damp.5 vib.1 fx2
+Flaschenbläser|flu|drv7 mode2 noise.1 decay.85 damp.4 level.9 vib0
+Didgeridoo|ree|drv13 tune-24 noise.25 lfo_cut.1 lfo.5 fb.15 fx2
+Klarinette|ree|noise.02 hard.3 split.01 mixb.1 damp.42 tune.02
+Bassklarinette|ree|tune-12 hard.4 noise.15
+Oboe|ree|pos.12 hard.7 cut.76 vib.3
+Fagott|ree|pos.2 tune-12 hard.5 drv8
+Saxophon|ree|drv8 pos.35 noise.25 drive.25 hard.6 porta.08
+Baritonsax|ree|drv8 pos.3 tune-12 noise.25 drive.35 hard.6
+Dudelsack|ree+ree:.5|2.tune-12 2.split-12 2.mixb.6 pos.1 hard.85 vib0 drv8
+Trompete|bra|tune12 hard.65 cut.74 atk.08
+Gedämpfte Trompete|bra|tune12 shape.35 cut.68 pos.1 res.4
+Posaune|bra|porta.15 mono2 hard.5
+Waldhorn|bra|hard.28 damp.4 cut.58 fx1 fxmix.4
+Tuba|bra|tune-12 hard.32 damp.36 cut.58
+Blechsatz|bra+bra:.7|2.tune-12 split.1 2.split-.12 width.8
+Synthblech|bra|split.15 mixb1 width.9 body0 dec.4 sus.6 fx6 fxmix.4
+Blech sforzato|bra|dec.3 sus.35 vel_cut.35 hard.7
+Dampfpfeifen|flu|split4 mixb1 fb.35 noise.4 hard.8 fx3
+Bläserensemble|bra+ree:.6+flu:.5|3.tune12
+# Leads und Synths
+Sägelead|saw|
+Breiter Lead|saw|split.2 mixb1 width.9 fx7 fxmix.5
+Quintlead|saw|split7 mixb.8
+Oktavlead|saw|split-12 mixb.8 cut.72
+Pfeiflead|saw|drv10 split0 mixb0 noise.06 porta.28 vib.25 lfo.75
+Theremin|saw|drv10 split.02 mixb.3 porta.45 vib.45 lfo.76 noise.02 fx1 fxmix.35
+Pulslead|pul|
+Squarelead|pul|pos1 split.03 cut.7
+Nasenlead|pul|pos.08 cut.75 res.2
+Wahlead|pul|lfo_cut.2 lfo.55 res.7 cut.56
+Synclead|pul|drv12 drive.3 hard.95 split5.02 cut.8
+Chiplead|pul|fx0 split0 mixb0 damp.02 cut.95 porta0 res0
+Gitarrenlead|fbk|
+Feedbacklead|fbk|fb.25 drive.75
+Bluesharp-Lead|fbk|drv9 mode2 level.4 drive.5 pos.12 noise.12
+Singende Säge|saw|drv10 noise.1 porta.5 vib.6 lfo.74 decay.8 fx3
+Flötenlead|flu|mono2 porta.2 drive.2 fx10 fxmix.3
+Stahllead|fbk|stiff.25 drv5 drive.4 decay.82
+Polysynth|ply|
+Polysynth weich|ply|cut.52 dec.5
+Polysynth Blech|ply|atk.12 dec.5 sus.6 cut.62
+Stabsynth|ply|dec.2 sus0 res.4 cut.6 fx2 fxmix.35
+Housestab|ply|split7 mixb.9 dec.24 sus0 cut.62 fx10 fxmix.3
+Synthpluck|ply|dec.3 sus0 rel.3 cut.72 fx11 fxmix.4
+Glockiger Pluck|ply|drv12 stiff.15 dec.32 sus0 fx11 fxmix.4
+Saitenpluck|ply|drv0 mode0 level.9 decay.5 dec.5 sus.2 res.5 cut.58
+Trancelead|ply+ply:.8|2.split-.17 2.tune12 dec.5 sus.6 split.19 fx10 cut.8
+Hoover|saw+pul:.6|split-12.1 mixb1 cut.75 fx7 fxmix.8 porta.3 drive.25
+Ringlead|saw|fx13 fxmix.5 fxtime.55
+Elektrosolo|pul+saw:.6|2.tune12 porta.2
+Digisolo|saw|drv12 split.04 cut.78 res.15 fx11
+Saitenlead gebogen|saw|drv8 noise.15 pos.1 body1 bamt.4 decay.5 vib.3 lfo.76
+Retrosynth|ply|drv9 split12 mixb.7 dec.45 sus.5 fx6 fxmix.6 cut.6
+Lichtsäbel|saw|split-.3 mixb1 drive.5 fx8 fxmix.6 fxtime.35 tune-12
+Großer Achter-Lead|saw+pul:.7+saw:.6+pul:.5+saw:.5+pul:.4+saw:.4+fbk:.5|3.tune12 4.tune-12 2.split-.1 3.split.15 5.tune.12 5.split-.2 6.tune12.1 7.tune-11.9 7.split.2 mono2
+# Stimmen und Chöre
+Chor Ah|vox|
+Chor dunkel|vox|hard.35 tune-12 damp.3
+Chor hell|vox|tune12 hard.75
+Frauenchor|vox+vox:.7|tune12 2.tune12.1 2.split-.13 noise.12
+Männerchor|vox+vox:.7|tune-12 2.tune-11.92 2.split-.1 noise.1
+Großer Chor|vox+vox:.8+vox:.6+vox:.6|2.tune12 3.tune-12 4.tune.1 2.split-.14 4.split.17 fxmix.55
+Sologesang|vox|split0 mixb0 mono2 porta.18 vib.4 atk.14
+Summen|vox|hard.15 damp.45 noise.02 cut.55
+Flüsterchor|vox|noise.9 drv7 level.9 decay.55 shape.3 cut.62 res.4
+Geisterchor|vox|porta.5 vib.35 stiff.2 split-.25 fx5 fxmix.6
+Obertongesang|vox|tune-12 res.85 shape.3 cut.55 lfo_cut.12 lfo.3 vib0
+Kehlgesang|vox|tune-24 drive.3 hard.8 res.5 cut.6 vib.05
+Vocoderchor|vox|drv8 shape.35 res.6 cut.58 split.1 fx6 fxmix.5 vib0
+Roboterstimme|vox|drv9 shape.4 res.7 cut.56 fx13 fxmix.35 vib0 atk.05
+Doo-Stimmen|vox|atk.05 dec.28 sus.15 hard.3 fx2
+Chor mit Streichern|vox+ens:.6|
+Chor mit Glocken|vox+bel:.35|
+Engelschor|vox+air:.5+gls:.2|tune12 3.mode1 3.rate.06 fxmix.6
+Klosterhall|vox|tune-5 split7 mixb.6 fx5 fxmix.65 fxtime.7
+# Rhythmus und Bewegung
+Mandolinentremolo|trm|drv0 tune12 rate.72 decay.42
+Hackbrettwirbel|trm|drv3 rate.78 split.12 body2
+Pulsierende Saite|trm|rate.35 drv0 decay.5 fx11
+Glasticker|trm|drv6 rate.5 stiff.5 body0 tune12 decay.4 level1
+Metallticker|trm|drv5 stiff.7 rate.62 body0 split5.3 decay.35
+Holzläufer|trm|drv3 stiff.55 rate.55 decay.12 split7
+Uhrwerk|trm+trm:.6|rate0 decay.08 stiff.7 drv3 2.drv5 2.stiff.9 2.rate.2 2.tune12 2.decay.1
+Zwei gegen drei|trm+trm:.8|rate.2 2.rate.319 2.tune12 2.drv6 2.stiff.4
+Drei Räder|trm+trm:.7+trm:.7|rate.1 2.rate.22 3.rate.34 2.tune7 3.tune12 2.width1 3.width1 fx11
+Sequenzersaiten|trm|rate.42 drv8 level.6 body0 res.6 cut.5 lfo_cut.3 lfo.3
+Bassmotor|trm|tune-24 rate.42 drv3 damp.3 body0 cut.6 res.4 lfo_cut.15 lfo.35 fx0
+Regentropfen|trm+trm:.7|drv6 rate.05 stiff.2 tune12 body0 level1 2.drv2 2.rate.13 2.tune19 2.body0 fx1 fxmix.5
+Helikopter|trm|drv7 rate.52 tune-24 noise.8 decay.2 damp.4 body0 level1 fx4
+Zikaden|trm|drv9 rate.85 tune24 stiff.6 decay.15 body0 noise.4 fx1
+Tickende Harfe|trm|drv1 rate.3 decay.66 pos.45 body2 fx11 fxmix.45
+Flirrende Glocken|trm|drv5 stiff.6 split7.2 rate.6 decay.75 body0 fx1 fxmix.45
+Schneller Puls|trm|drv9 rate.66 body0 decay.2 cut.6 res.5 level.6
+Trommelkreis|trm+trm:.8|drv4 rate.22 tune-12 stiff.3 decay.24 split5 body2 2.drv3 2.rate.4 2.stiff.6 2.decay.1 2.split6.5 fx2
+Pad mit Pulsen|ana+trm:.5|2.drv6 2.rate.35 2.stiff.3 2.tune12 2.body0
+Räderwerk|trm+trm:.6+trm:.6+trm:.5|rate.03 2.rate.11 3.rate.19 4.rate.27 drv5 2.drv3 3.drv6 4.drv4 stiff.6 2.stiff.5 3.stiff.4 2.tune12 3.tune24 4.tune-12 fx2
+# Geräusch und Effekt
+Windkanal|noi|
+Sturm|noi|decay.25 stiff0 lfo_cut.25 lfo.15 cut.55 res.5
+Brandung|noi|decay.05 stiff0 lfo_level-.35 lfo.12 cut.6 atk.7
+Dampfleck|noi|atk.02 cut.95 shape.9 decay.2 rel.2
+Funkstörung|noi|drv12 noise.7 fx13 fxmix.7 fxtime.75 drive.4
+Geisterzug|noi|tune-12 decay.8 lfo_pitch.15 lfo.3 split-5 fx4
+Sonar|gls|drv10 stiff0 tune12 decay.6 fx5 fxmix.7 split0 mixb0
+Raumschiff|ind|stiff.2 split-.1 drv8 cut.45 tune-24 fx9 fxmix.5
+Maschinenraum|ind|mode1 rate.3 drv3 decay.6 level.8 fx4
+Schrottplatz|ind|mode0 drv3 noise.6 level1 fb0 atk0 decay.55
+Metall gerieben|ind|drv7 noise.3 hard.9 tune0 level.7
+Alptraum|ind|split-.6 stiff.5 lfo_pitch.1 lfo.7 fx5 fxmix.7
+Insekten|ind|drv9 tune24 mode1 rate.9 level.6 fb0
+Alien-Sprache|ind|drv13 tune0 stiff.3 lfo_cut.35 lfo.66 res.8 cut.5 shape.35
+Absturz|ind|mod1_pitch-1 at_pitch-1 split-7 tune12 fx5
+Rakete|noi|atk.8 tune-24 drive.5 decay.5 cut.6
+Laserharfe|gls|drv8 mode0 stiff.95 decay.35 at_pitch-1 fx11 level.8
+Schwarzes Loch|ind+drk:.8|tune-24 atk.8 fxmix.75
+Eismeer|noi+gls:.5|stiff.7 decay.9 noise.3 2.mode1 2.rate.05 2.split6.3 fxmix.6
+Rückkopplung|ind|drv7 stiff.05 split.1 fb.7 tune0 noise.05 drive.3
+Strömendes Wasser|trm|drv10 mode1 rate.7 noise.3 stiff.1 split4.4 tune12 decay.05 body0 lfo_pitch.5 lfo.85 fx2 level1
+Geiger-Zähler|trm|drv6 rate.2 noise1 decay0 body0 tune24 fx0 level1
+Donner|noi|mode0 tune-24 noise1 decay.85 damp.5 stiff.8 level1 atk0 rel.8 drive.3
+Elektrizität|noi|drv9 mode1 rate.95 noise.8 split1.1 decay.3 drive.6
+Traumsequenz|gls+air:.5|mode1 rate.3 lfo_pitch.3 lfo.5 fx11 fxmix.5
+Zeittunnel|noi+ind:.5|lfo_pitch.2 lfo.2 fx8 fxmix.7
+Urknall|noi+gon:.8+ind:.4+met:.5|mode0 level1 noise1 decay.9 tune-24 fx5 fxmix.6 atk0 rel.9

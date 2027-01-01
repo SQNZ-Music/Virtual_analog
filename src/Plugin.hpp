@@ -11,7 +11,7 @@ protected:
   const char* getDescription() const override { return "Physical modelling synthesizer for struck, plucked and driven strings"; }
   const char* getMaker() const override { return "Saitenwerk"; }
   const char* getLicense() const override { return "ISC"; }
-  uint32_t getVersion() const override { return d_version(1, 0, 0); }
+  uint32_t getVersion() const override { return d_version(1, 1, 0); }
   void initParameter(uint32_t i, Parameter& p) override;
   void initProgramName(uint32_t i, String& n) override { n = presets()[i].name; }
   float getParameterValue(uint32_t i) const override { return e.v[i]; }
